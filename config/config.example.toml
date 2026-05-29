@@ -1,0 +1,19 @@
+[server]
+url = "https://en100.tribalwars.net"
+
+[delays]
+[delays.building]
+min_seconds = 3
+max_seconds = 8
+
+[delays.recruitment]
+min_seconds = 2
+max_seconds = 6
+
+[delays.scavenging]
+min_seconds = 2
+max_seconds = 5
+
+[delays.farming]
+min_seconds = 1
+max_seconds = 3
