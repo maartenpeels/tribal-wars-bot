@@ -44,7 +44,7 @@ func (c *Client) SetCookie(rawCookie string) error {
 		return err
 	}
 	var cookies []*http.Cookie
-	for _, part := range strings.Split(rawCookie, ";") {
+	for part := range strings.SplitSeq(rawCookie, ";") {
 		part = strings.TrimSpace(part)
 		kv := strings.SplitN(part, "=", 2)
 		if len(kv) != 2 {
