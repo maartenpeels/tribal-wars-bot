@@ -1,7 +1,7 @@
 package repositories
 
 import (
-	"github.com/maartenpeels/tribal-wars-bot/storage"
+	"github.com/maartenpeels/tribal-wars-bot/internal/storage"
 	"gorm.io/gorm"
 )
 

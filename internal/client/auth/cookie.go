@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	httpclient "github.com/maartenpeels/tribal-wars-bot/client/http"
-	"github.com/maartenpeels/tribal-wars-bot/storage/repositories"
+	httpclient "github.com/maartenpeels/tribal-wars-bot/internal/client/http"
+	"github.com/maartenpeels/tribal-wars-bot/internal/storage/repositories"
 )
 
 // CookieAuth loads a session cookie from the database and applies it.

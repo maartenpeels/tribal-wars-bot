@@ -1,6 +1,6 @@
 package auth
 
-import httpclient "github.com/maartenpeels/tribal-wars-bot/client/http"
+import httpclient "github.com/maartenpeels/tribal-wars-bot/internal/client/http"
 
 // Authenticator applies credentials to an HTTP client.
 type Authenticator interface {
