@@ -1,0 +1,4 @@
+.worktrees/
+config.toml
+*.db
+tribal-wars.db
