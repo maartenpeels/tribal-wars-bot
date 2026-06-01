@@ -22,9 +22,7 @@ type MapVillage struct {
 func ParseMapVillages(body string) ([]MapVillage, error) {
 	var villages []MapVillage
 	scanner := bufio.NewScanner(strings.NewReader(body))
-	lineNum := 0
 	for scanner.Scan() {
-		lineNum++
 		line := scanner.Text()
 		if line == "" {
 			continue
