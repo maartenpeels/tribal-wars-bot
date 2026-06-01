@@ -133,5 +133,50 @@ func (m DashboardModel) villageCard(v *game.Village, innerWidth int) string {
 }
 
 func renderTroops(v *game.Village, innerWidth int) string {
-	return "" // implemented in Task 3
+	type token struct {
+		name  string
+		home  int
+		total int
+	}
+
+	var tokens []token
+	for name, home := range v.Units {
+		total := v.UnitsTotal[name]
+		if home > 0 || total > 0 {
+			tokens = append(tokens, token{name, home, total})
+		}
+	}
+	for name, total := range v.UnitsTotal {
+		if _, seen := v.Units[name]; !seen && total > 0 {
+			tokens = append(tokens, token{name, 0, total})
+		}
+	}
+
+	if len(tokens) == 0 {
+		return ""
+	}
+
+	sort.Slice(tokens, func(i, j int) bool {
+		return tokens[i].name < tokens[j].name
+	})
+
+	var lines []string
+	current := ""
+	for _, t := range tokens {
+		tok := fmt.Sprintf("%s: %d/%d", t.name, t.home, t.total)
+		switch {
+		case current == "":
+			current = tok
+		case len(current)+2+len(tok) <= innerWidth:
+			current += "  " + tok
+		default:
+			lines = append(lines, current)
+			current = tok
+		}
+	}
+	if current != "" {
+		lines = append(lines, current)
+	}
+
+	return strings.Join(lines, "\n")
 }

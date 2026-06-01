@@ -1,6 +1,7 @@
 package views
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -132,4 +133,68 @@ func TestVillageCard_NoLastActionWhenNone(t *testing.T) {
 	card := m.villageCard(v, 40)
 
 	assert.NotContains(t, card, "Last:")
+}
+
+func TestRenderTroops_Empty(t *testing.T) {
+	v := &game.Village{Units: map[string]int{}, UnitsTotal: map[string]int{}}
+	assert.Equal(t, "", renderTroops(v, 40))
+}
+
+func TestRenderTroops_SingleToken(t *testing.T) {
+	v := &game.Village{
+		Units:      map[string]int{"Spear": 80},
+		UnitsTotal: map[string]int{"Spear": 100},
+	}
+	assert.Equal(t, "Spear: 80/100", renderTroops(v, 40))
+}
+
+func TestRenderTroops_GreedyPacking(t *testing.T) {
+	v := &game.Village{
+		Units:      map[string]int{"Axe": 20, "Spear": 80},
+		UnitsTotal: map[string]int{"Axe": 50, "Spear": 100},
+	}
+	// "Axe: 20/50" (10) + "  " (2) + "Spear: 80/100" (13) = 25 chars, fits in 40
+	result := renderTroops(v, 40)
+	assert.Equal(t, "Axe: 20/50  Spear: 80/100", result)
+}
+
+func TestRenderTroops_LineBreakWhenTooWide(t *testing.T) {
+	v := &game.Village{
+		Units:      map[string]int{"Axe": 20, "Spear": 80},
+		UnitsTotal: map[string]int{"Axe": 50, "Spear": 100},
+	}
+	// width=10: "Axe: 20/50"=10 fits; adding "  Spear: 80/100" needs 15 more chars — new line
+	result := renderTroops(v, 10)
+	lines := strings.Split(result, "\n")
+	assert.Len(t, lines, 2)
+	assert.Equal(t, "Axe: 20/50", lines[0])
+	assert.Equal(t, "Spear: 80/100", lines[1])
+}
+
+func TestRenderTroops_ZeroHomeButTotalNonZero(t *testing.T) {
+	// Unit at home=0 but total>0 (all on the move) should still appear
+	v := &game.Village{
+		Units:      map[string]int{"Axe": 0},
+		UnitsTotal: map[string]int{"Axe": 50},
+	}
+	assert.Contains(t, renderTroops(v, 40), "Axe: 0/50")
+}
+
+func TestRenderTroops_BothZeroOmitted(t *testing.T) {
+	v := &game.Village{
+		Units:      map[string]int{"Axe": 0, "Spear": 80},
+		UnitsTotal: map[string]int{"Axe": 0, "Spear": 100},
+	}
+	result := renderTroops(v, 40)
+	assert.NotContains(t, result, "Axe")
+	assert.Contains(t, result, "Spear: 80/100")
+}
+
+func TestRenderTroops_AlphabeticOrder(t *testing.T) {
+	v := &game.Village{
+		Units:      map[string]int{"Spear": 80, "Axe": 20},
+		UnitsTotal: map[string]int{"Spear": 100, "Axe": 50},
+	}
+	result := renderTroops(v, 40)
+	assert.Greater(t, strings.Index(result, "Spear"), strings.Index(result, "Axe"))
 }
