@@ -19,7 +19,9 @@ func TestExtractUnits_ReturnsHomeUnits(t *testing.T) {
 	assert.Equal(t, 11, units["spear"])
 	assert.Equal(t, 10, units["sword"])
 	assert.Equal(t, 1, units["knight"])
-	assert.Equal(t, 0, units["axe"])
+	axeCount, ok := units["axe"]
+	assert.True(t, ok, "axe should be present in map even with zero count")
+	assert.Equal(t, 0, axeCount)
 }
 
 func TestExtractUnits_EmptyOnUnrelatedPage(t *testing.T) {
