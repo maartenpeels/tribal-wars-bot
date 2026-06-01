@@ -14,7 +14,6 @@ import (
 var (
 	headerStyle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("220"))
 	villageStyle = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).Padding(0, 1)
-	labelStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("240"))
 )
 
 type timerEntry struct {

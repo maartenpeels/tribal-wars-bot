@@ -236,6 +236,8 @@ func TestRenderTimersPanel_GroupedByVillage(t *testing.T) {
 	assert.Greater(t, strings.Index(panel, "Beta"), -1)
 	assert.Contains(t, panel, "Farm")
 	assert.Contains(t, panel, "Train")
+	// Within Alpha group, Farm (earlier) should appear before Train (later)
+	assert.Greater(t, strings.Index(panel, "Train"), strings.Index(panel, "Farm"))
 }
 
 func TestRenderTimersPanel_VillagesInAlphabeticOrder(t *testing.T) {
