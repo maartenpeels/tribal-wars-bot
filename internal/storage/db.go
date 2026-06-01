@@ -16,7 +16,7 @@ func Open(path string) (*gorm.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open db %q: %w", path, err)
 	}
-	if err := db.AutoMigrate(&Session{}, &Village{}, &WorldConfigCache{}); err != nil {
+	if err := db.AutoMigrate(&Session{}, &Village{}, &WorldConfigCache{}, &FarmTarget{}); err != nil {
 		return nil, fmt.Errorf("migrate db: %w", err)
 	}
 	return db, nil

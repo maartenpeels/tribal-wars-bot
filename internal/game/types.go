@@ -18,7 +18,8 @@ type Village struct {
 	Population int // current pop usage
 	PopMax     int // max pop (farm level dependent)
 	Buildings  map[string]int // building name → current level
-	Units      map[string]int // unit name → count at home
+	Units      map[string]int // unit name → count at home (available to send)
+	UnitsTotal map[string]int // unit name → total owned including on-the-move
 }
 
 // UnitInfo describes a unit type as returned by the world config API.

@@ -22,14 +22,26 @@ type Village struct {
 	X          int
 	Y          int
 	Buildings  string // JSON: map[string]int
-	Units      string // JSON: map[string]int
+	Units      string // JSON: map[string]int — at home only
+	UnitsTotal string // JSON: map[string]int — including on-the-move
 	LastSynced time.Time
 }
 
 // WorldConfigCache stores the raw XML/JSON response from the world config API.
 type WorldConfigCache struct {
 	gorm.Model
-	ConfigXML  string
-	UnitsXML   string
-	FetchedAt  time.Time
+	ConfigXML string
+	UnitsXML  string
+	FetchedAt time.Time
+}
+
+// FarmTarget is a barbarian or inactive village discovered via the map and eligible for farming.
+type FarmTarget struct {
+	gorm.Model
+	GameID       int64  `gorm:"uniqueIndex"`
+	Name         string
+	X            int
+	Y            int
+	Points       int
+	LastAttacked time.Time
 }
