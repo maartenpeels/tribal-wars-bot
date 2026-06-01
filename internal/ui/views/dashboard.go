@@ -25,9 +25,9 @@ type timerEntry struct {
 
 // DashboardModel is the Bubble Tea model for the live overview.
 type DashboardModel struct {
-	villages      []*game.Village
-	lastEvent     *scheduler.Event
-	timers        map[string]timerEntry // key: "village/action"
+	villages   []*game.Village
+	lastEvents map[int64]*scheduler.Event // key: VillageID
+	timers     map[string]timerEntry      // key: "village/action"
 	width, height int
 }
 
@@ -47,7 +47,10 @@ func (m DashboardModel) SetVillages(villages []*game.Village) DashboardModel {
 }
 
 func (m DashboardModel) SetLastEvent(e scheduler.Event) DashboardModel {
-	m.lastEvent = &e
+	if m.lastEvents == nil {
+		m.lastEvents = make(map[int64]*scheduler.Event)
+	}
+	m.lastEvents[e.VillageID] = &e
 	if e.Type == scheduler.EventDelaying && e.VillageName != "" {
 		if m.timers == nil {
 			m.timers = make(map[string]timerEntry)
@@ -66,11 +69,6 @@ func (m DashboardModel) View() string {
 	var sb strings.Builder
 
 	sb.WriteString(headerStyle.Render("Tribal Wars Bot") + "\n\n")
-
-	if m.lastEvent != nil {
-		sb.WriteString(labelStyle.Render("Last action: "))
-		fmt.Fprintf(&sb, "%s › %s — %s\n\n", m.lastEvent.VillageName, m.lastEvent.ActionName, m.lastEvent.Message)
-	}
 
 	if len(m.villages) == 0 {
 		sb.WriteString(infoStyle.Render("  Discovering villages..."))
