@@ -66,6 +66,61 @@ func (m DashboardModel) SetLastEvent(e scheduler.Event) DashboardModel {
 	return m
 }
 
+func formatCountdown(d time.Duration) string {
+	if d <= 0 {
+		return "ready"
+	}
+	d = d.Round(time.Second)
+	h := int(d.Hours())
+	m := int(d.Minutes()) % 60
+	s := int(d.Seconds()) % 60
+	if h >= 1 {
+		return fmt.Sprintf("%d:%02d:%02d", h, m, s)
+	}
+	return fmt.Sprintf("%d:%02d", int(d.Minutes()), s)
+}
+
+func (m DashboardModel) renderTimersPanel() string {
+	var sb strings.Builder
+	sb.WriteString(headerStyle.Render("Timers") + "\n")
+
+	if len(m.timers) == 0 {
+		return sb.String()
+	}
+
+	type group struct{ entries []timerEntry }
+	groups := make(map[string]*group)
+	var villageOrder []string
+	for _, t := range m.timers {
+		if _, exists := groups[t.VillageName]; !exists {
+			groups[t.VillageName] = &group{}
+			villageOrder = append(villageOrder, t.VillageName)
+		}
+		groups[t.VillageName].entries = append(groups[t.VillageName].entries, t)
+	}
+	sort.Strings(villageOrder)
+
+	now := time.Now()
+	boldStyle := lipgloss.NewStyle().Bold(true)
+
+	for i, vName := range villageOrder {
+		if i > 0 {
+			sb.WriteString("\n")
+		}
+		sb.WriteString(boldStyle.Render(vName) + "\n")
+
+		g := groups[vName]
+		sort.Slice(g.entries, func(a, b int) bool {
+			return g.entries[a].ResumeAt.Before(g.entries[b].ResumeAt)
+		})
+		for _, t := range g.entries {
+			fmt.Fprintf(&sb, "  %-20s %s\n", t.ActionName, formatCountdown(t.ResumeAt.Sub(now)))
+		}
+	}
+
+	return sb.String()
+}
+
 func (m DashboardModel) View() string {
 	var sb strings.Builder
 
@@ -80,40 +135,9 @@ func (m DashboardModel) View() string {
 		sb.WriteString(villageStyle.Render(m.villageCard(v, 40)) + "\n")
 	}
 
-	if len(m.timers) > 0 {
-		sb.WriteString("\n" + m.renderTimers())
-	}
 	return sb.String()
 }
 
-func (m DashboardModel) renderTimers() string {
-	entries := make([]timerEntry, 0, len(m.timers))
-	for _, t := range m.timers {
-		entries = append(entries, t)
-	}
-	sort.Slice(entries, func(i, j int) bool {
-		return entries[i].ResumeAt.Before(entries[j].ResumeAt)
-	})
-
-	var sb strings.Builder
-	sb.WriteString(headerStyle.Render("Timers") + "\n")
-	now := time.Now()
-	for _, t := range entries {
-		remaining := t.ResumeAt.Sub(now)
-		var countdown string
-		if remaining <= 0 {
-			countdown = okStyle.Render("ready")
-		} else {
-			countdown = infoStyle.Render(remaining.Round(time.Second).String())
-		}
-		fmt.Fprintf(&sb, "  %-20s %-10s %s\n",
-			labelStyle.Render(t.VillageName),
-			t.ActionName,
-			countdown,
-		)
-	}
-	return sb.String()
-}
 
 func (m DashboardModel) villageCard(v *game.Village, innerWidth int) string {
 	var sb strings.Builder

@@ -198,3 +198,56 @@ func TestRenderTroops_AlphabeticOrder(t *testing.T) {
 	result := renderTroops(v, 40)
 	assert.Greater(t, strings.Index(result, "Spear"), strings.Index(result, "Axe"))
 }
+
+func TestFormatCountdown_Ready(t *testing.T) {
+	assert.Equal(t, "ready", formatCountdown(-time.Second))
+	assert.Equal(t, "ready", formatCountdown(0))
+}
+
+func TestFormatCountdown_MinutesAndSeconds(t *testing.T) {
+	assert.Equal(t, "1:30", formatCountdown(90*time.Second))
+	assert.Equal(t, "0:05", formatCountdown(5*time.Second))
+}
+
+func TestFormatCountdown_HoursMinutesSeconds(t *testing.T) {
+	assert.Equal(t, "1:30:00", formatCountdown(90*time.Minute))
+	assert.Equal(t, "2:05:03", formatCountdown(2*time.Hour+5*time.Minute+3*time.Second))
+}
+
+func TestRenderTimersPanel_Header(t *testing.T) {
+	m := NewDashboardModel()
+	assert.Contains(t, m.renderTimersPanel(), "Timers")
+}
+
+func TestRenderTimersPanel_GroupedByVillage(t *testing.T) {
+	m := NewDashboardModel()
+	future := time.Now().Add(5 * time.Minute)
+
+	m = m.SetLastEvent(scheduler.Event{Type: scheduler.EventDelaying, VillageID: 1,
+		VillageName: "Alpha", ActionName: "Farm", ResumeAt: future})
+	m = m.SetLastEvent(scheduler.Event{Type: scheduler.EventDelaying, VillageID: 1,
+		VillageName: "Alpha", ActionName: "Train", ResumeAt: future.Add(time.Minute)})
+	m = m.SetLastEvent(scheduler.Event{Type: scheduler.EventDelaying, VillageID: 2,
+		VillageName: "Beta", ActionName: "Farm", ResumeAt: future})
+
+	panel := m.renderTimersPanel()
+
+	assert.Greater(t, strings.Index(panel, "Alpha"), -1)
+	assert.Greater(t, strings.Index(panel, "Beta"), -1)
+	assert.Contains(t, panel, "Farm")
+	assert.Contains(t, panel, "Train")
+}
+
+func TestRenderTimersPanel_VillagesInAlphabeticOrder(t *testing.T) {
+	m := NewDashboardModel()
+	future := time.Now().Add(5 * time.Minute)
+
+	m = m.SetLastEvent(scheduler.Event{Type: scheduler.EventDelaying, VillageID: 2,
+		VillageName: "Zeta", ActionName: "Farm", ResumeAt: future})
+	m = m.SetLastEvent(scheduler.Event{Type: scheduler.EventDelaying, VillageID: 1,
+		VillageName: "Alpha", ActionName: "Farm", ResumeAt: future})
+
+	panel := m.renderTimersPanel()
+
+	assert.Greater(t, strings.Index(panel, "Zeta"), strings.Index(panel, "Alpha"))
+}
