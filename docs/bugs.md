@@ -1,4 +1,2 @@
-- [ ] When starting with invalid cookies(expired) we get the following message and will not recover, I expect a prompt asking for new cookie(when using the cookie-based authentication)
-  - "initial village sync failed err=discovery: parse overview: overview: no villages found — selector "
 - [ ] manage captchas (See python https://github.com/stefan2200/TWB/blob/09c8c872f37afb698c83e653f23a6c2668bdfb67/core/request.py#L81 )
 - [ ] Farm: sent 0/14 farm attacks.
