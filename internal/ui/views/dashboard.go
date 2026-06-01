@@ -171,7 +171,6 @@ func (m DashboardModel) renderLeft(leftWidth int) string {
 	return sb.String()
 }
 
-
 func (m DashboardModel) villageCard(v *game.Village, innerWidth int) string {
 	var sb strings.Builder
 
