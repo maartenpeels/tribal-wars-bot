@@ -28,7 +28,8 @@ type DashboardModel struct {
 	villages   []*game.Village
 	lastEvents map[int64]*scheduler.Event // key: VillageID
 	timers     map[string]timerEntry      // key: "village/action"
-	width, height int
+	width      int
+	height     int
 }
 
 func NewDashboardModel() DashboardModel {
