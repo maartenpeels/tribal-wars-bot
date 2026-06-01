@@ -86,14 +86,7 @@ The code is correct; the docstring is wrong.
 
 In `internal/client/parser/map.go`:
 
-1. Add a package-level constant:
-   ```go
-   // mapVillageDelimiter is the field separator used by /map/village.txt,
-   // verified against a real server response (testdata/map_village.txt).
-   const mapVillageDelimiter = ","
-   ```
-2. Replace the literal `","` in `strings.Split` with `mapVillageDelimiter`.
-3. Fix the docstring: remove "tab-separated", update the format description to match the actual comma-separated layout.
+1. Fix the docstring: remove "tab-separated", update the format description to match the actual comma-separated layout.
 
 ### Tests
 

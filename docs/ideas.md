@@ -1,0 +1,7 @@
+- [ ] do initial quests and get rewards (when space is available)
+- [ ] research / upgrade units (automatically find out what makes sense)
+- [ ] manage knight(s) and their training / skills
+- [ ] manage relics
+- [ ] manage flags
+- [ ] currently we only support dutch because of some regexes that are language-specific; make it work for other languages as well
+- [ ] remove debug toggle from TUI and replace it with a --debug CLI flag
