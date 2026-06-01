@@ -8,21 +8,74 @@ import (
 // reUitDitDorpRow matches the "From this village" row in the units table.
 // "Uit dit dorp" is Dutch — this regex only works on Dutch-locale servers.
 var reUitDitDorpRow = regexp.MustCompile(`(?s)>Uit dit dorp<.*?</tr>`)
+var reTransitTable = regexp.MustCompile(`(?s)id="units_transit".*?</table>`)
 var reUnitCount = regexp.MustCompile(`data-unit-count="(\d+)" class='unit-item unit-item-([^'\s]+)`)
 
-// ExtractUnits parses own troops at home from the screen=place&mode=units HTML.
-// Returns a map of unit name → quantity at home. Returns empty map (not an error)
-// when the page does not contain the units table.
-func ExtractUnits(html string) (map[string]int, error) {
-	row := reUitDitDorpRow.FindString(html)
-	if row == "" {
-		return map[string]int{}, nil
+// reFormInput matches hidden input fields: name before value in the same tag.
+var reFormInput = regexp.MustCompile(`(?s)<input[^>]+name="([^"]+)"[^>]+value="([^"]*)"`)
+
+// ExtractFormFields returns all input name→value pairs from the HTML, suitable
+// for re-submitting a form (e.g. the rally point pre-attack and confirmation pages).
+func ExtractFormFields(html string) map[string]string {
+	out := make(map[string]string)
+	for _, m := range reFormInput.FindAllStringSubmatch(html, -1) {
+		out[m[1]] = m[2]
 	}
-	matches := reUnitCount.FindAllStringSubmatch(row, -1)
-	out := make(map[string]int, len(matches))
-	for _, m := range matches {
+	return out
+}
+
+// reSetMax matches the affordability link on the train screen, e.g. set_max('spear')">(3)
+var reSetMax = regexp.MustCompile(`set_max\('(\w+)'\)">\((\d+)\)`)
+
+// reTrainUnitCount matches a unit row on the screen=train page by anchoring on the
+// data-unit attribute (e.g. data-unit="spear") and then finding the N/N count cell
+// in the same row. Group 1 = unit name, group 2 = home count, group 3 = total count.
+var reTrainUnitCount = regexp.MustCompile(`(?s)data-unit="(\w+)".*?<td[^>]*text-align:\s*center[^>]*>(\d+)/(\d+)</td>`)
+
+// ExtractTrainCapacity parses how many of each unit can be afforded right now
+// from the screen=train page. Returns 0 for units not shown (unavailable/not researched).
+func ExtractTrainCapacity(html string) map[string]int {
+	out := make(map[string]int)
+	for _, m := range reSetMax.FindAllStringSubmatch(html, -1) {
+		n, _ := strconv.Atoi(m[2])
+		out[m[1]] = n
+	}
+	return out
+}
+
+// ExtractTrainUnitCounts parses the "In het dorp/Totaal" column on the screen=train page.
+// Returns the total count (home + away) per unit — the second number in "N/N".
+func ExtractTrainUnitCounts(html string) map[string]int {
+	out := make(map[string]int)
+	for _, m := range reTrainUnitCount.FindAllStringSubmatch(html, -1) {
+		total, _ := strconv.Atoi(m[3])
+		out[m[1]] = total
+	}
+	return out
+}
+
+// ExtractUnits parses own troops from screen=place&mode=units HTML.
+// Returns home (units at home, available to send) and total (home + on-the-move).
+// Both maps are empty (not an error) when the page has no units table.
+func ExtractUnits(html string) (home, total map[string]int, err error) {
+	homeRow := reUitDitDorpRow.FindString(html)
+	if homeRow == "" {
+		return nil, nil, nil
+	}
+	home = make(map[string]int)
+	for _, m := range reUnitCount.FindAllStringSubmatch(homeRow, -1) {
 		count, _ := strconv.Atoi(m[1])
-		out[m[2]] = count
+		home[m[2]] = count
 	}
-	return out, nil
+	total = make(map[string]int, len(home))
+	for k, v := range home {
+		total[k] = v
+	}
+	if transit := reTransitTable.FindString(html); transit != "" {
+		for _, m := range reUnitCount.FindAllStringSubmatch(transit, -1) {
+			count, _ := strconv.Atoi(m[1])
+			total[m[2]] += count
+		}
+	}
+	return home, total, nil
 }
