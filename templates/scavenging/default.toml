@@ -1,0 +1,3 @@
+# Units to send on scavenging missions, in priority order.
+# The bot sends all available units from this list.
+units = ["light", "axe", "spy", "spear", "sword"]
