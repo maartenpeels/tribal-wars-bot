@@ -5,6 +5,8 @@ import (
 	"strconv"
 )
 
+// reUitDitDorpRow matches the "From this village" row in the units table.
+// "Uit dit dorp" is Dutch — this regex only works on Dutch-locale servers.
 var reUitDitDorpRow = regexp.MustCompile(`(?s)>Uit dit dorp<.*?</tr>`)
 var reUnitCount = regexp.MustCompile(`data-unit-count="(\d+)" class='unit-item unit-item-([^'\s]+)`)
 
