@@ -77,7 +77,7 @@ func (m DashboardModel) View() string {
 	}
 
 	for _, v := range m.villages {
-		sb.WriteString(villageStyle.Render(m.villageCard(v)) + "\n")
+		sb.WriteString(villageStyle.Render(m.villageCard(v, 40)) + "\n")
 	}
 
 	if len(m.timers) > 0 {
@@ -115,11 +115,23 @@ func (m DashboardModel) renderTimers() string {
 	return sb.String()
 }
 
-func (m DashboardModel) villageCard(v *game.Village) string {
-	return fmt.Sprintf(
-		"%s (%d|%d)\n%sW:%d  S:%d  I:%d\n%sPop: %d/%d",
-		headerStyle.Render(v.Name), v.X, v.Y,
-		labelStyle.Render("Resources: "), v.Resources.Wood, v.Resources.Stone, v.Resources.Iron,
-		labelStyle.Render("           "), v.Population, v.PopMax,
-	)
+func (m DashboardModel) villageCard(v *game.Village, innerWidth int) string {
+	var sb strings.Builder
+
+	fmt.Fprintf(&sb, "Wood: %d  Stone: %d  Iron: %d\n", v.Resources.Wood, v.Resources.Stone, v.Resources.Iron)
+	fmt.Fprintf(&sb, "Pop: %d/%d\n", v.Population, v.PopMax)
+
+	if troops := renderTroops(v, innerWidth); troops != "" {
+		sb.WriteString(troops + "\n")
+	}
+
+	if ev, ok := m.lastEvents[v.ID]; ok {
+		fmt.Fprintf(&sb, "Last: %s — %s", ev.ActionName, ev.Message)
+	}
+
+	return sb.String()
+}
+
+func renderTroops(v *game.Village, innerWidth int) string {
+	return "" // implemented in Task 3
 }
