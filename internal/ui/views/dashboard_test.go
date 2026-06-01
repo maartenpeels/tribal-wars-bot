@@ -253,3 +253,42 @@ func TestRenderTimersPanel_VillagesInAlphabeticOrder(t *testing.T) {
 
 	assert.Greater(t, strings.Index(panel, "Zeta"), strings.Index(panel, "Alpha"))
 }
+
+func TestView_ContainsDivider(t *testing.T) {
+	m := NewDashboardModel().SetSize(100, 40)
+	m = m.SetVillages([]*game.Village{{
+		ID: 1, Name: "Alpha", X: 1, Y: 2,
+		Resources: game.Resources{Wood: 100, Stone: 200, Iron: 300},
+		Units:     map[string]int{}, UnitsTotal: map[string]int{},
+	}})
+	assert.Contains(t, m.View(), "│ ")
+}
+
+func TestView_ContainsTimersHeader(t *testing.T) {
+	m := NewDashboardModel().SetSize(100, 40)
+	assert.Contains(t, m.View(), "Timers")
+}
+
+func TestView_ContainsVillageContent(t *testing.T) {
+	m := NewDashboardModel().SetSize(100, 40)
+	m = m.SetVillages([]*game.Village{{
+		ID: 1, Name: "My Village", X: 123, Y: 456,
+		Resources:  game.Resources{Wood: 5000, Stone: 3200, Iron: 1800},
+		Population: 120, PopMax: 200,
+		Units:      map[string]int{"Spear": 80},
+		UnitsTotal: map[string]int{"Spear": 100},
+	}})
+	view := m.View()
+	assert.Contains(t, view, "My Village")
+	assert.Contains(t, view, "Wood: 5000")
+	assert.Contains(t, view, "Spear: 80/100")
+}
+
+func TestView_ZeroWidthDoesNotPanic(t *testing.T) {
+	m := NewDashboardModel() // width=0
+	m = m.SetVillages([]*game.Village{{
+		ID: 1, Name: "Alpha", X: 0, Y: 0,
+		Resources: game.Resources{}, Units: map[string]int{}, UnitsTotal: map[string]int{},
+	}})
+	assert.NotPanics(t, func() { _ = m.View() })
+}

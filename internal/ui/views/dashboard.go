@@ -16,6 +16,8 @@ var (
 	villageStyle = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).Padding(0, 1)
 )
 
+const timerPanelWidth = 32
+
 type timerEntry struct {
 	VillageName string
 	ActionName  string
@@ -121,8 +123,29 @@ func (m DashboardModel) renderTimersPanel() string {
 }
 
 func (m DashboardModel) View() string {
-	var sb strings.Builder
+	if m.width == 0 {
+		return infoStyle.Render("  Loading...")
+	}
 
+	leftWidth := m.width - timerPanelWidth - 2 // 2 for "│ " divider
+	if leftWidth < 10 {
+		leftWidth = 10
+	}
+
+	leftBlock := lipgloss.NewStyle().Width(leftWidth).Render(m.renderLeft(leftWidth))
+	rightBlock := lipgloss.NewStyle().Width(timerPanelWidth).Render(m.renderTimersPanel())
+
+	height := max(lipgloss.Height(leftBlock), lipgloss.Height(rightBlock))
+	divLines := make([]string, height)
+	for i := range divLines {
+		divLines[i] = "│ "
+	}
+
+	return lipgloss.JoinHorizontal(lipgloss.Top, leftBlock, strings.Join(divLines, "\n"), rightBlock)
+}
+
+func (m DashboardModel) renderLeft(leftWidth int) string {
+	var sb strings.Builder
 	sb.WriteString(headerStyle.Render("Tribal Wars Bot") + "\n\n")
 
 	if len(m.villages) == 0 {
@@ -130,8 +153,19 @@ func (m DashboardModel) View() string {
 		return sb.String()
 	}
 
+	// cardContentWidth is the value passed to lipgloss Width() — the content area.
+	// Total rendered card width = cardContentWidth + 4 (border 1 each side + padding 1 each side).
+	// We prefix each card with 2 spaces, so: 2 + cardContentWidth + 4 = leftWidth → cardContentWidth = leftWidth - 6.
+	cardContentWidth := leftWidth - 6
+	if cardContentWidth < 4 {
+		cardContentWidth = 4
+	}
+
 	for _, v := range m.villages {
-		sb.WriteString(villageStyle.Render(m.villageCard(v, 40)) + "\n")
+		title := fmt.Sprintf("%s (%d|%d)", v.Name, v.X, v.Y)
+		content := headerStyle.Render(title) + "\n" + m.villageCard(v, cardContentWidth)
+		card := villageStyle.Width(cardContentWidth).Render(content)
+		sb.WriteString("  " + card + "\n")
 	}
 
 	return sb.String()
