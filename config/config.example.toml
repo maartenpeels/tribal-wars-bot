@@ -1,0 +1,37 @@
+[server]
+url = "https://en100.tribalwars.net"
+
+[building]
+template = "templates/building/basic.txt"
+max_lookahead = 2
+nothing_delay_minutes = 15
+[building.delays]
+min_seconds = 3
+max_seconds = 8
+
+[troops]
+template = "templates/troops/basic.json"
+fallback_delay_minutes = 10
+[troops.delays]
+min_seconds = 2
+max_seconds = 6
+
+[scavenging]
+template = "templates/scavenging/default.toml"
+fallback_delay_minutes = 60
+[scavenging.delays]
+min_seconds = 2
+max_seconds = 5
+
+[farming]
+radius = 20
+min_points = 0
+max_points = 500
+max_targets = 15
+cooldown_minutes = 30
+[farming.delays]
+min_seconds = 1
+max_seconds = 3
+
+[engine]
+village_sync_minutes = 30
