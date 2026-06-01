@@ -127,10 +127,7 @@ func (m DashboardModel) View() string {
 		return infoStyle.Render("  Loading...")
 	}
 
-	leftWidth := m.width - timerPanelWidth - 2 // 2 for "│ " divider
-	if leftWidth < 10 {
-		leftWidth = 10
-	}
+	leftWidth := max(m.width-timerPanelWidth-2, 10) // 2 for "│ " divider
 
 	leftBlock := lipgloss.NewStyle().Width(leftWidth).Render(m.renderLeft(leftWidth))
 	rightBlock := lipgloss.NewStyle().Width(timerPanelWidth).Render(m.renderTimersPanel())
@@ -156,10 +153,7 @@ func (m DashboardModel) renderLeft(leftWidth int) string {
 	// cardContentWidth is the value passed to lipgloss Width() — the content area.
 	// Total rendered card width = cardContentWidth + 4 (border 1 each side + padding 1 each side).
 	// We prefix each card with 2 spaces, so: 2 + cardContentWidth + 4 = leftWidth → cardContentWidth = leftWidth - 6.
-	cardContentWidth := leftWidth - 6
-	if cardContentWidth < 4 {
-		cardContentWidth = 4
-	}
+	cardContentWidth := max(leftWidth-6, 4)
 
 	for _, v := range m.villages {
 		title := fmt.Sprintf("%s (%d|%d)", v.Name, v.X, v.Y)
