@@ -77,11 +77,24 @@ func (c *Client) Get(path string) (string, error) {
 
 // Post performs a form POST and returns the response body.
 func (c *Client) Post(path string, data url.Values) (string, error) {
+	return c.post(path, data, false)
+}
+
+// PostAjax performs an AJAX form POST with the headers Tribal Wars expects for ajaxaction endpoints.
+func (c *Client) PostAjax(path string, data url.Values) (string, error) {
+	return c.post(path, data, true)
+}
+
+func (c *Client) post(path string, data url.Values, ajax bool) (string, error) {
 	req, err := http.NewRequest(http.MethodPost, c.baseURL+path, strings.NewReader(data.Encode()))
 	if err != nil {
 		return "", err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	if ajax {
+		req.Header.Set("X-Requested-With", "XMLHttpRequest")
+		req.Header.Set("TribalWars-Ajax", "1")
+	}
 	if c.csrfToken != "" {
 		req.Header.Set("x-csrf-token", c.csrfToken)
 	}

@@ -20,7 +20,7 @@ func NewCookieAuth(sessions *repositories.SessionRepository) *CookieAuth {
 func (a *CookieAuth) Authenticate(c *httpclient.Client) error {
 	session, err := a.sessions.Get()
 	if err != nil {
-		return fmt.Errorf("no session in database: %w — add your cookie with: twbot set-cookie '<cookie>'", err)
+		return fmt.Errorf("no session in database: %w — add your cookie with: twbot --set-cookie '<cookie>'", err)
 	}
 	if session.Cookie == "" {
 		return errors.New("stored session cookie is empty")
