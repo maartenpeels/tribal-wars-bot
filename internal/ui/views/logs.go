@@ -74,6 +74,31 @@ func (m LogsModel) pageHeight() int {
 	return m.height - 3 // reserve header + scroll hint lines
 }
 
+// wrapString splits s into lines of at most width runes, breaking on spaces.
+func wrapString(s string, width int) []string {
+	if width <= 0 || len(s) <= width {
+		return []string{s}
+	}
+	var lines []string
+	for len(s) > 0 {
+		if len(s) <= width {
+			lines = append(lines, s)
+			break
+		}
+		cut := width
+		// Try to break on a space.
+		for cut > 0 && s[cut] != ' ' {
+			cut--
+		}
+		if cut == 0 {
+			cut = width // no space found, hard break
+		}
+		lines = append(lines, s[:cut])
+		s = strings.TrimLeft(s[cut:], " ")
+	}
+	return lines
+}
+
 func (m LogsModel) View() string {
 	if len(m.entries) == 0 {
 		return infoStyle.Render("  No log entries yet.")
@@ -88,25 +113,39 @@ func (m LogsModel) View() string {
 	end = max(end, 0)
 	visible := m.entries[start:end]
 
+	const tsWidth = 10 // "HH:MM:SS  "
+	msgWidth := m.width - tsWidth - 2
+	if msgWidth < 20 {
+		msgWidth = 20
+	}
+
 	var sb strings.Builder
 	for _, e := range visible {
 		ts := timeStyle.Render(e.Time.Format(time.TimeOnly))
-		var msg string
-		switch e.Level {
-		case "error":
-			msg = errorStyle.Render(e.Message)
-		case "ok":
-			msg = okStyle.Render(e.Message)
-		case "debug":
-			msg = debugStyle.Render(e.Message)
-		default:
-			msg = infoStyle.Render(e.Message)
+		// Wrap long messages so nothing is clipped at the terminal edge.
+		lines := wrapString(e.Message, msgWidth)
+		for i, line := range lines {
+			var rendered string
+			switch e.Level {
+			case "error":
+				rendered = errorStyle.Render(line)
+			case "ok":
+				rendered = okStyle.Render(line)
+			case "debug":
+				rendered = debugStyle.Render(line)
+			default:
+				rendered = infoStyle.Render(line)
+			}
+			if i == 0 {
+				fmt.Fprintf(&sb, "%s  %s\n", ts, rendered)
+			} else {
+				fmt.Fprintf(&sb, "%s  %s\n", strings.Repeat(" ", tsWidth), rendered)
+			}
 		}
-		fmt.Fprintf(&sb, "%s  %s\n", ts, msg)
 	}
 
 	// Scroll hint line.
-	if total > pageH {
+	if total > pageH || m.scrollOffset > 0 {
 		pos := fmt.Sprintf("%d/%d", end, total)
 		hint := "↑↓/PgUp/PgDn to scroll · G=bottom"
 		sb.WriteString(debugStyle.Render(fmt.Sprintf("  %s  %s", hint, pos)))
