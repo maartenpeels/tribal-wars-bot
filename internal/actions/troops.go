@@ -28,12 +28,6 @@ var screenMode = map[string]string{
 	"barracks": "train",
 }
 
-func truncate(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[:n] + "…"
-}
 
 
 // FarmTemplates is a list of unit maps for farming. It can be unmarshalled from
@@ -116,16 +110,16 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 		unitTotals := parser.ExtractTrainUnitCounts(body)
 		needed := troopsNeeded(unitTotals, targets)
 
-		slog.Info("troops: screen data", "village", village.Name, "screen", screen,
+		slog.Debug("troops: screen data", "village", village.Name, "screen", screen,
 			"unit_totals", unitTotals, "needed", needed)
 
 		if len(needed) == 0 {
-			slog.Info("troops: targets already met", "village", village.Name, "screen", screen)
+			slog.Debug("troops: targets already met", "village", village.Name, "screen", screen)
 			continue
 		}
 
 		capacity := parser.ExtractTrainCapacity(body)
-		slog.Info("troops: capacity", "village", village.Name, "screen", screen, "capacity", capacity)
+		slog.Debug("troops: capacity", "village", village.Name, "screen", screen, "capacity", capacity)
 
 		postMode := screenMode[screen]
 		if postMode == "" {
@@ -137,7 +131,7 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 		for unit, count := range needed {
 			canQueue := min(count, capacity[unit])
 			if canQueue <= 0 {
-				slog.Info("troops: cannot afford unit", "village", village.Name, "unit", unit, "needed", count, "capacity", capacity[unit])
+				slog.Debug("troops: cannot afford unit", "village", village.Name, "unit", unit, "needed", count, "capacity", capacity[unit])
 				continue
 			}
 
@@ -145,7 +139,7 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 			data.Set("units["+unit+"]", strconv.Itoa(canQueue))
 			data.Set("h", a.client.LastH())
 
-			slog.Info("troops: sending train POST", "village", village.Name, "url", postURL, "unit", unit, "count", canQueue)
+			slog.Debug("troops: sending train POST", "village", village.Name, "url", postURL, "unit", unit, "count", canQueue)
 
 			resp, err := a.client.PostAjax(postURL, data)
 			if err != nil {
@@ -153,7 +147,7 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 				continue
 			}
 
-			slog.Info("troops: train response", "village", village.Name, "unit", unit, "response", truncate(resp, 300))
+			slog.Debug("troops: train response", "village", village.Name, "unit", unit, "response", truncate(resp, 300))
 
 			if errMsg := parser.ExtractServerError(resp); errMsg != "" {
 				slog.Warn("troops: server rejected training", "village", village.Name, "unit", unit, "error", errMsg)

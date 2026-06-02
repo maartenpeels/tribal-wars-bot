@@ -118,7 +118,9 @@ func (a *FarmAction) hasUnits(village *game.Village, tmpl map[string]int) bool {
 
 func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units map[string]int) error {
 	// Step 1: GET the rally point pre-attack page to collect hidden form fields.
-	preHTML, err := a.client.Get(fmt.Sprintf("/game.php?village=%d&screen=place&target=%d", from.ID, target.GameID))
+	preURL := fmt.Sprintf("/game.php?village=%d&screen=place&target=%d", from.ID, target.GameID)
+	slog.Debug("farm: GET pre-attack", "village", from.Name, "url", preURL, "units", units)
+	preHTML, err := a.client.Get(preURL)
 	if err != nil {
 		return fmt.Errorf("attack %d get: %w", target.GameID, err)
 	}
@@ -136,10 +138,9 @@ func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units
 	data.Set("attack", "Aanvallen")
 
 	// Step 2: POST to confirmation endpoint.
-	confirmHTML, err := a.client.Post(
-		fmt.Sprintf("/game.php?village=%d&screen=place&try=confirm", from.ID),
-		data,
-	)
+	confirmURL := fmt.Sprintf("/game.php?village=%d&screen=place&try=confirm", from.ID)
+	slog.Debug("farm: POST confirm", "village", from.Name, "url", confirmURL)
+	confirmHTML, err := a.client.Post(confirmURL, data)
 	if err != nil {
 		return fmt.Errorf("attack %d confirm: %w", target.GameID, err)
 	}
@@ -162,10 +163,12 @@ func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units
 	}
 
 	sendURL := fmt.Sprintf("/game.php?village=%d&screen=place&ajaxaction=popup_command", from.ID)
+	slog.Debug("farm: POST send attack", "village", from.Name, "url", sendURL, "target", target.GameID)
 	sendResp, err := a.client.PostAjax(sendURL, confirmData)
 	if err != nil {
 		return fmt.Errorf("attack %d send: %w", target.GameID, err)
 	}
+	slog.Debug("farm: send response", "village", from.Name, "target", target.GameID, "response", truncate(sendResp, 200))
 	if errMsg := parser.ExtractServerError(sendResp); errMsg != "" {
 		return fmt.Errorf("attack %d: %s", target.GameID, errMsg)
 	}

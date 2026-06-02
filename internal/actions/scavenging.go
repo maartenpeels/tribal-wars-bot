@@ -74,10 +74,12 @@ func (a *ScavengeAction) Run(_ context.Context, village *game.Village) (Result, 
 	}
 
 	submitPath := fmt.Sprintf("/game.php?village=%d&screen=place&mode=scavenge&action=start", village.ID)
+	slog.Debug("scavenge: POST submit", "village", village.Name, "url", submitPath, "option", optionID, "units", data.Encode())
 	resp, err := a.client.Post(submitPath, data)
 	if err != nil {
 		return Result{}, fmt.Errorf("scavenge: submit: %w", err)
 	}
+	slog.Debug("scavenge: submit response", "village", village.Name, "response", truncate(resp, 200))
 	if errMsg := parser.ExtractServerError(resp); errMsg != "" {
 		return Result{}, fmt.Errorf("scavenge: %s", errMsg)
 	}
@@ -86,7 +88,7 @@ func (a *ScavengeAction) Run(_ context.Context, village *game.Village) (Result, 
 	if nextRun == 0 {
 		nextRun = a.fallback
 	}
-	slog.Debug("scavenge sent, next check", "village", village.Name, "option", optionID, "next_run", nextRun.Round(time.Second))
+	slog.Debug("scavenge: sent, next check", "village", village.Name, "option", optionID, "next_run", nextRun.Round(time.Second))
 
 	return Result{
 		Success: true,

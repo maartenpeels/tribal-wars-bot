@@ -107,10 +107,12 @@ func (a *BuildAction) Run(_ context.Context, village *game.Village) (Result, err
 		"/game.php?village=%d&screen=main&action=upgrade_building&id=%s&type=main&h=%s",
 		village.ID, step.Building, a.client.LastH(),
 	)
+	slog.Debug("build: POST upgrade", "village", village.Name, "url", path, "building", step.Building)
 	resp, err := a.client.Post(path, url.Values{})
 	if err != nil {
 		return Result{}, fmt.Errorf("build %s: %w", step.Building, err)
 	}
+	slog.Debug("build: upgrade response", "village", village.Name, "response", truncate(resp, 200))
 	if errMsg := parser.ExtractServerError(resp); errMsg != "" {
 		return Result{}, fmt.Errorf("build %s: %s", step.Building, errMsg)
 	}
@@ -119,7 +121,7 @@ func (a *BuildAction) Run(_ context.Context, village *game.Village) (Result, err
 	if nextRun == 0 {
 		nextRun = buildFallbackDelay
 	}
-	slog.Debug("build queued, next check", "village", village.Name, "building", step.Building, "next_run", nextRun.Round(time.Second))
+	slog.Debug("build: queued, next check", "village", village.Name, "building", step.Building, "next_run", nextRun.Round(time.Second))
 
 	return Result{
 		Success: true,

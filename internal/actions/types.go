@@ -16,6 +16,14 @@ type Result struct {
 	NextRun time.Duration
 }
 
+// truncate returns s truncated to n bytes with an ellipsis if longer.
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "…"
+}
+
 // Action is the interface every bot action must implement.
 type Action interface {
 	// Name returns the human-readable action name shown in the TUI.
