@@ -160,7 +160,8 @@ func (m DashboardModel) renderLeft(leftWidth int) string {
 		title := fmt.Sprintf("%s (%d|%d)", v.Name, v.X, v.Y)
 		card := villageStyle.Width(cardWidth).Render(m.villageCard(v, innerWidth))
 		card = injectBorderTitle(card, title)
-		sb.WriteString("  " + card + "\n")
+		// Prefix every line (not just the first) to keep all borders aligned.
+		sb.WriteString("  " + strings.ReplaceAll(card, "\n", "\n  ") + "\n")
 	}
 
 	return sb.String()
@@ -175,7 +176,7 @@ func injectBorderTitle(card, title string) string {
 	}
 	w := lipgloss.Width(lines[0])
 	// Layout: ╭─ title ─...─╮  (total visual width = w)
-	fill := max(w-len(title)-5, 0) // 1(╭)+1(─)+1( )+len+1( )+fill+1(╮) = len+fill+5
+	fill := max(w-lipgloss.Width(title)-5, 0) // 1(╭)+1(─)+1( )+len+1( )+fill+1(╮) = len+fill+5
 	lines[0] = "╭─ " + title + " " + strings.Repeat("─", fill) + "╮"
 	return strings.Join(lines, "\n")
 }

@@ -58,34 +58,46 @@ func toGame(row *storage.Village) (*game.Village, error) {
 }
 
 // UpsertFromGame serializes v's Buildings, Units, and UnitsTotal to JSON and upserts the record.
+// Units and UnitsTotal are only updated when v.Units is non-nil; nil means the caller had no
+// troop data (e.g. a page that doesn't show troops) and the stored value should be preserved.
 func (r *VillageRepository) UpsertFromGame(v *game.Village) error {
 	buildings, err := json.Marshal(v.Buildings)
 	if err != nil {
 		return fmt.Errorf("marshal buildings: %w", err)
 	}
-	units, err := json.Marshal(v.Units)
-	if err != nil {
-		return fmt.Errorf("marshal units: %w", err)
-	}
-	unitsTotal, err := json.Marshal(v.UnitsTotal)
-	if err != nil {
-		return fmt.Errorf("marshal units_total: %w", err)
-	}
-	return r.Upsert(&storage.Village{
+
+	row := &storage.Village{
 		GameID:     v.ID,
 		Name:       v.Name,
 		X:          v.X,
 		Y:          v.Y,
 		Buildings:  string(buildings),
-		Units:      string(units),
-		UnitsTotal: string(unitsTotal),
+		Units:      "null",
+		UnitsTotal: "null",
 		LastSynced: time.Now(),
-	})
+	}
+	updateCols := []string{"name", "x", "y", "buildings", "last_synced"}
+
+	if v.Units != nil {
+		units, err := json.Marshal(v.Units)
+		if err != nil {
+			return fmt.Errorf("marshal units: %w", err)
+		}
+		unitsTotal, err := json.Marshal(v.UnitsTotal)
+		if err != nil {
+			return fmt.Errorf("marshal units_total: %w", err)
+		}
+		row.Units = string(units)
+		row.UnitsTotal = string(unitsTotal)
+		updateCols = append(updateCols, "units", "units_total")
+	}
+
+	return r.Upsert(row, updateCols)
 }
 
-func (r *VillageRepository) Upsert(v *storage.Village) error {
+func (r *VillageRepository) Upsert(v *storage.Village, updateCols []string) error {
 	return r.db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "game_id"}},
-		DoUpdates: clause.AssignmentColumns([]string{"name", "x", "y", "buildings", "units", "units_total", "last_synced"}),
+		DoUpdates: clause.AssignmentColumns(updateCols),
 	}).Create(v).Error
 }

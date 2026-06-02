@@ -46,6 +46,44 @@ func TestVillageRepository_UpsertFromGame_SerializesAndPersistsData(t *testing.T
 	assert.Equal(t, v.Units, units)
 }
 
+func TestVillageRepository_UpsertFromGame_NilUnitsPreservesStoredTroops(t *testing.T) {
+	db, err := storage.Open(":memory:")
+	require.NoError(t, err)
+	repo := repositories.NewVillageRepository(db)
+
+	// First upsert: farming action populates troops.
+	v := &game.Village{
+		ID:         42,
+		Name:       "My Village",
+		Buildings:  map[string]int{"main": 1},
+		Units:      map[string]int{"spear": 80},
+		UnitsTotal: map[string]int{"spear": 100},
+	}
+	require.NoError(t, repo.UpsertFromGame(v))
+
+	// Second upsert: discovery sync has nil units (overview page has no troop data).
+	v2 := &game.Village{
+		ID:        42,
+		Name:      "My Village",
+		Buildings: map[string]int{"main": 2},
+		Units:     nil,
+	}
+	require.NoError(t, repo.UpsertFromGame(v2))
+
+	all, err := repo.All()
+	require.NoError(t, err)
+	require.Len(t, all, 1)
+
+	// Buildings updated, units preserved.
+	var buildings map[string]int
+	require.NoError(t, json.Unmarshal([]byte(all[0].Buildings), &buildings))
+	assert.Equal(t, 2, buildings["main"])
+
+	var units map[string]int
+	require.NoError(t, json.Unmarshal([]byte(all[0].Units), &units))
+	assert.Equal(t, 80, units["spear"])
+}
+
 func TestVillageRepository_UpsertFromGame_UpdatesExistingRecord(t *testing.T) {
 	db, err := storage.Open(":memory:")
 	require.NoError(t, err)
