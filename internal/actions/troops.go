@@ -35,16 +35,6 @@ func truncate(s string, n int) string {
 	return s[:n] + "…"
 }
 
-// extractSnippet returns up to n bytes of s centered around the first occurrence of keyword.
-func extractSnippet(s, keyword string, n int) string {
-	idx := strings.Index(s, keyword)
-	if idx < 0 {
-		return "(keyword not found in body)"
-	}
-	start := max(idx-50, 0)
-	end := min(idx+n, len(s))
-	return s[start:end]
-}
 
 // FarmTemplates is a list of unit maps for farming. It can be unmarshalled from
 // either a JSON array or a single JSON object (matching stefan2200/TWB template format).
@@ -136,11 +126,6 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 
 		capacity := parser.ExtractTrainCapacity(body)
 		slog.Info("troops: capacity", "village", village.Name, "screen", screen, "capacity", capacity)
-		if len(capacity) == 0 {
-			// Log a snippet of the page to diagnose why set_max wasn't found.
-			snippet := extractSnippet(body, "set_max", 200)
-			slog.Warn("troops: capacity empty - set_max snippet", "village", village.Name, "snippet", snippet)
-		}
 
 		postMode := screenMode[screen]
 		if postMode == "" {
