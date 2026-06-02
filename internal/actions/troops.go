@@ -23,15 +23,16 @@ var screenBuilding = map[string]string{
 	"garage":   "garage",
 }
 
-// screenGetURL maps template screen keys to the game screen used for the GET request.
-// The train page (screen=train) shows affordability counts; other screens use their own name.
-var screenGetURL = map[string]string{
-	"barracks": "train",
-}
-
 // screenMode maps template screen keys to the mode parameter for the training AJAX POST.
 var screenMode = map[string]string{
 	"barracks": "train",
+}
+
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "…"
 }
 
 // FarmTemplates is a list of unit maps for farming. It can be unmarshalled from
@@ -102,11 +103,8 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 			continue
 		}
 
-		getScreen := screenGetURL[screen]
-		if getScreen == "" {
-			getScreen = screen
-		}
-		body, err := a.client.Get(fmt.Sprintf("/game.php?village=%d&screen=%s", village.ID, getScreen))
+		// GET the building screen directly (e.g. screen=barracks) — Python TWB does the same.
+		body, err := a.client.Get(fmt.Sprintf("/game.php?village=%d&screen=%s", village.ID, screen))
 		if err != nil {
 			slog.Warn("troops: fetch screen failed", "screen", screen, "err", err)
 			continue
@@ -116,55 +114,61 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 
 		unitTotals := parser.ExtractTrainUnitCounts(body)
 		needed := troopsNeeded(unitTotals, targets)
+
+		slog.Info("troops: screen data", "village", village.Name, "screen", screen,
+			"unit_totals", unitTotals, "needed", needed)
+
 		if len(needed) == 0 {
+			slog.Info("troops: targets already met", "village", village.Name, "screen", screen)
 			continue
 		}
 
 		capacity := parser.ExtractTrainCapacity(body)
-		queued := make(map[string]int)
-		data := url.Values{}
-		for unit, count := range needed {
-			canQueue := min(count, capacity[unit])
-			if canQueue <= 0 {
-				continue
-			}
-			queued[unit] = canQueue
-			data.Set("units["+unit+"]", strconv.Itoa(canQueue))
-		}
-		if len(data) == 0 {
-			slog.Debug("troops: nothing affordable to queue", "village", village.Name, "screen", screen)
-			continue
-		}
+		slog.Info("troops: capacity", "village", village.Name, "screen", screen, "capacity", capacity)
 
-		data.Set("h", a.client.LastH())
 		postMode := screenMode[screen]
 		if postMode == "" {
 			postMode = screen
 		}
 		postURL := fmt.Sprintf("/game.php?village=%d&screen=%s&ajaxaction=train&mode=%s", village.ID, screen, postMode)
-		resp, err := a.client.PostAjax(postURL, data)
-		if err != nil {
-			return Result{}, fmt.Errorf("troops: train on %s: %w", screen, err)
-		}
-		if errMsg := parser.ExtractServerError(resp); errMsg != "" {
-			slog.Warn("troops: server rejected training", "village", village.Name, "screen", screen, "error", errMsg)
-			msgs = append(msgs, fmt.Sprintf("%s failed: %s", screen, errMsg))
-			continue
-		}
 
-		next := parser.ExtractNextTimer(resp)
-		if next == 0 {
-			next = a.fallback
-		}
-		if minNext == 0 || next < minNext {
-			minNext = next
-		}
+		// Send one request per unit type, matching the Python TWB reference.
+		for unit, count := range needed {
+			canQueue := min(count, capacity[unit])
+			if canQueue <= 0 {
+				slog.Info("troops: cannot afford unit", "village", village.Name, "unit", unit, "needed", count, "capacity", capacity[unit])
+				continue
+			}
 
-		var sb strings.Builder
-		for unit, count := range queued {
-			fmt.Fprintf(&sb, "%dx%s ", count, unit)
+			data := url.Values{}
+			data.Set("units["+unit+"]", strconv.Itoa(canQueue))
+			data.Set("h", a.client.LastH())
+
+			slog.Info("troops: sending train POST", "village", village.Name, "url", postURL, "unit", unit, "count", canQueue)
+
+			resp, err := a.client.PostAjax(postURL, data)
+			if err != nil {
+				slog.Warn("troops: train request failed", "village", village.Name, "unit", unit, "err", err)
+				continue
+			}
+
+			slog.Info("troops: train response", "village", village.Name, "unit", unit, "response", truncate(resp, 300))
+
+			if errMsg := parser.ExtractServerError(resp); errMsg != "" {
+				slog.Warn("troops: server rejected training", "village", village.Name, "unit", unit, "error", errMsg)
+				msgs = append(msgs, fmt.Sprintf("%s %s failed: %s", screen, unit, errMsg))
+				continue
+			}
+
+			next := parser.ExtractNextTimer(resp)
+			if next == 0 {
+				next = a.fallback
+			}
+			if minNext == 0 || next < minNext {
+				minNext = next
+			}
+			msgs = append(msgs, fmt.Sprintf("%s: %dx%s", screen, canQueue, unit))
 		}
-		msgs = append(msgs, fmt.Sprintf("%s: %s", screen, strings.TrimSpace(sb.String())))
 	}
 
 	if minNext == 0 {
