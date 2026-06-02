@@ -84,8 +84,8 @@ if stage.Upgrades != nil:
 // existing recruit loop
 for screen, targets in stage.Build:
     ... existing logic ...
-    // skip units not yet researched
-    if smithData != nil && smithData[unit].Level == 0:
+    // skip units that need research but aren't researched yet
+    if smithData != nil && stage.Upgrades[unit] > 0 && smithData[unit].Level == 0:
         skip unit
 
 NextRun = normal troop timer logic (unchanged)

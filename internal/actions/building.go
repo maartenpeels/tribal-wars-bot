@@ -112,7 +112,6 @@ func (a *BuildAction) Run(_ context.Context, village *game.Village) (Result, err
 	if err != nil {
 		return Result{}, fmt.Errorf("build %s: %w", step.Building, err)
 	}
-	slog.Debug("build: upgrade response", "village", village.Name, "response", truncate(resp, 200))
 	if errMsg := parser.ExtractServerError(resp); errMsg != "" {
 		return Result{}, fmt.Errorf("build %s: %s", step.Building, errMsg)
 	}

@@ -12,7 +12,7 @@
 - [x] Re-authentication recovery at startup (expired cookie prompts for new one instead of crashing)
 - [ ] Transient HTTP error retry logic (network timeouts, 5xx responses)
 - [ ] Multi-language support (currently Dutch-only due to locale-specific regexes)
-- [ ] `--debug` CLI flag (replace TUI debug toggle)
+- [x] `--debug` CLI flag (replace TUI debug toggle)
 - [x] Cooperative mode — allow parallel browser play while bot runs (Python TWB)
 - [ ] Automatic config reload on file change (Python TWB)
 - [ ] User-Agent customization (Python TWB)

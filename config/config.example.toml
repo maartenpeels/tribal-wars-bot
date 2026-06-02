@@ -1,3 +1,6 @@
+[ui]
+debug = false
+
 [server]
 url = "https://en100.tribalwars.net"
 

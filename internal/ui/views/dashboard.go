@@ -161,7 +161,7 @@ func (m DashboardModel) renderLeft(leftWidth int) string {
 		card := villageStyle.Width(cardWidth).Render(m.villageCard(v, innerWidth))
 		card = injectBorderTitle(card, title)
 		// Prefix every line (not just the first) to keep all borders aligned.
-		sb.WriteString("  " + strings.ReplaceAll(card, "\n", "\n  ") + "\n")
+		sb.WriteString(" " + strings.ReplaceAll(card, "\n", "\n ") + "\n")
 	}
 
 	return sb.String()

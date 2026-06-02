@@ -33,7 +33,7 @@ Each card renders the following sections in order:
 1. **Header:** `Name (X|Y)` as the card's border title
 2. **Resources:** `Wood: N  Stone: N  Iron: N` on one line
 3. **Population:** `Pop: current/max`
-4. **Troops:** one row per unit type with non-zero count, rendered as `UnitName: home/total`, laid out in two columns to save vertical space. Uses `Village.Units` (home) and `Village.UnitsTotal` (total including on the move).
+4. **Troops:** non-zero units rendered as `UnitName: home/total` (e.g. `Spear: 80/100`), sorted alphabetically. Tokens are packed onto lines greedily to fill the card's inner width (separated by two spaces), but each token is always atomic — a token that doesn't fit on the current line starts a new line whole. Never split a token across lines. Uses `Village.Units` (home) and `Village.UnitsTotal` (total including on the move).
 5. **Last action:** `Last: ActionName — Message` for that village specifically. Omitted if no action has occurred yet for this village.
 
 The global "Last Action" header that currently appears above the village grid is removed entirely.
@@ -44,7 +44,7 @@ The global "Last Action" header that currently appears above the village grid is
 - Header: `Timers` (styled, top of panel)
 - Content: timers grouped by village. For each village that has at least one active timer:
   - Bold village name as a group header
-  - Indented action rows beneath: `  ActionName   countdown` where countdown is `H:MM` or `MM:SS` format, or `ready` when the resume time has passed
+  - Indented action rows beneath: `  ActionName   countdown` where countdown is `H:MM:SS` if ≥ 1 hour, `M:SS` if < 1 hour, or `ready` when the resume time has passed
 - Villages with no active timers are omitted from the panel
 - Groups separated by a blank line
 
