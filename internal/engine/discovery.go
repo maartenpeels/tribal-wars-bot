@@ -38,6 +38,14 @@ func (d *Discoverer) Sync() ([]*game.Village, error) {
 		if err != nil {
 			detail = &ov
 		}
+		// The village overview page has no troop table; merge stored unit counts so
+		// the UI shows troops that were populated by actions (e.g. farming).
+		if detail.Units == nil {
+			if stored, err := d.villages.GetByGameID(detail.ID); err == nil && len(stored.Units) > 0 {
+				detail.Units = stored.Units
+				detail.UnitsTotal = stored.UnitsTotal
+			}
+		}
 		if err := d.upsert(detail); err != nil {
 			return nil, fmt.Errorf("discovery: upsert village %d: %w", detail.ID, err)
 		}
