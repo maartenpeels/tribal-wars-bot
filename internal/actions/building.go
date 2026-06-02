@@ -111,6 +111,9 @@ func (a *BuildAction) Run(_ context.Context, village *game.Village) (Result, err
 	if err != nil {
 		return Result{}, fmt.Errorf("build %s: %w", step.Building, err)
 	}
+	if errMsg := parser.ExtractServerError(resp); errMsg != "" {
+		return Result{}, fmt.Errorf("build %s: %s", step.Building, errMsg)
+	}
 
 	nextRun := parser.ExtractNextTimer(resp)
 	if nextRun == 0 {

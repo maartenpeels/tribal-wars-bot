@@ -78,6 +78,9 @@ func (a *ScavengeAction) Run(_ context.Context, village *game.Village) (Result, 
 	if err != nil {
 		return Result{}, fmt.Errorf("scavenge: submit: %w", err)
 	}
+	if errMsg := parser.ExtractServerError(resp); errMsg != "" {
+		return Result{}, fmt.Errorf("scavenge: %s", errMsg)
+	}
 
 	nextRun := parser.ExtractNextTimer(resp)
 	if nextRun == 0 {

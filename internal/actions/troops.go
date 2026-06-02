@@ -144,6 +144,11 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 		if err != nil {
 			return Result{}, fmt.Errorf("troops: train on %s: %w", screen, err)
 		}
+		if errMsg := parser.ExtractServerError(resp); errMsg != "" {
+			slog.Warn("troops: server rejected training", "village", village.Name, "screen", screen, "error", errMsg)
+			msgs = append(msgs, fmt.Sprintf("%s failed: %s", screen, errMsg))
+			continue
+		}
 
 		next := parser.ExtractNextTimer(resp)
 		if next == 0 {

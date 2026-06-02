@@ -162,8 +162,12 @@ func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units
 	}
 
 	sendURL := fmt.Sprintf("/game.php?village=%d&screen=place&ajaxaction=popup_command", from.ID)
-	if _, err := a.client.PostAjax(sendURL, confirmData); err != nil {
+	sendResp, err := a.client.PostAjax(sendURL, confirmData)
+	if err != nil {
 		return fmt.Errorf("attack %d send: %w", target.GameID, err)
+	}
+	if errMsg := parser.ExtractServerError(sendResp); errMsg != "" {
+		return fmt.Errorf("attack %d: %s", target.GameID, errMsg)
 	}
 	return nil
 }
