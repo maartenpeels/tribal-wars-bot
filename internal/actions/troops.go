@@ -136,7 +136,7 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 			continue
 		}
 
-		postURL := fmt.Sprintf("/game.php?village=%d&screen=%s&ajaxaction=train&h=%s", village.ID, screen, a.client.LastH())
+		postURL := fmt.Sprintf("/game.php?village=%d&screen=%s&ajaxaction=train&h=%s", village.ID, getScreen, a.client.LastH())
 		if mode := screenMode[screen]; mode != "" {
 			postURL += "&mode=" + mode
 		}
