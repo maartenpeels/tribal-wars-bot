@@ -150,19 +150,34 @@ func (m DashboardModel) renderLeft(leftWidth int) string {
 		return sb.String()
 	}
 
-	// cardContentWidth is the value passed to lipgloss Width() — the content area.
-	// Total rendered card width = cardContentWidth + 4 (border 1 each side + padding 1 each side).
-	// We prefix each card with 2 spaces, so: 2 + cardContentWidth + 4 = leftWidth → cardContentWidth = leftWidth - 6.
-	cardContentWidth := max(leftWidth-6, 4)
+	// Width(n) in lipgloss includes padding but not border, so rendered outer = n+2.
+	// Actual text area = n - 2 (subtract horizontal padding).
+	// We prefix each card with 2 spaces: 2 + (n+2) = leftWidth → n = leftWidth - 4.
+	cardWidth := max(leftWidth-4, 6)
+	innerWidth := max(cardWidth-2, 4)
 
 	for _, v := range m.villages {
 		title := fmt.Sprintf("%s (%d|%d)", v.Name, v.X, v.Y)
-		content := headerStyle.Render(title) + "\n" + m.villageCard(v, cardContentWidth)
-		card := villageStyle.Width(cardContentWidth).Render(content)
+		card := villageStyle.Width(cardWidth).Render(m.villageCard(v, innerWidth))
+		card = injectBorderTitle(card, title)
 		sb.WriteString("  " + card + "\n")
 	}
 
 	return sb.String()
+}
+
+// injectBorderTitle replaces the plain top border of a lipgloss-rendered card with
+// one that embeds the title text: ╭─ Title ────────────╮
+func injectBorderTitle(card, title string) string {
+	lines := strings.Split(card, "\n")
+	if len(lines) == 0 {
+		return card
+	}
+	w := lipgloss.Width(lines[0])
+	// Layout: ╭─ title ─...─╮  (total visual width = w)
+	fill := max(w-len(title)-5, 0) // 1(╭)+1(─)+1( )+len+1( )+fill+1(╮) = len+fill+5
+	lines[0] = "╭─ " + title + " " + strings.Repeat("─", fill) + "╮"
+	return strings.Join(lines, "\n")
 }
 
 func (m DashboardModel) villageCard(v *game.Village, innerWidth int) string {
