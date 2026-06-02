@@ -2,6 +2,7 @@ package actions
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -16,6 +17,9 @@ import (
 	"github.com/maartenpeels/tribal-wars-bot/internal/storage"
 	"github.com/maartenpeels/tribal-wars-bot/internal/storage/repositories"
 )
+
+// errTargetBlocked is returned when the server permanently rejects an attack on a target.
+var errTargetBlocked = errors.New("target blocked by server")
 
 // FarmTemplateSource provides the active farming unit maps for a village's current stage.
 type FarmTemplateSource interface {
@@ -76,17 +80,32 @@ func (a *FarmAction) Run(_ context.Context, village *game.Village) (Result, erro
 	}
 
 	sorted := sortByDistance(allTargets, village.X, village.Y)
-	limit := min(a.maxTargets, len(sorted))
+
+	ready := make([]storage.FarmTarget, 0, len(sorted))
+	for _, t := range sorted {
+		if t.LastAttacked.IsZero() || time.Since(t.LastAttacked) > a.cooldown {
+			ready = append(ready, t)
+		}
+	}
+
+	limit := min(a.maxTargets, len(ready))
 
 	sent := 0
-	for _, target := range sorted[:limit] {
+	for _, target := range ready[:limit] {
 		// Try each farm template in order until one succeeds (enough units available).
 		for _, tmpl := range farmTemplates {
 			if !a.hasUnits(village, tmpl) {
 				continue
 			}
 			if err := a.attack(village, target, tmpl); err != nil {
-				slog.Warn("farm: attack failed", "target", target.GameID, "err", err)
+				if errors.Is(err, errTargetBlocked) {
+					slog.Info("farm: blocking target permanently", "target", target.GameID)
+					if berr := a.targets.BlockTarget(target.GameID); berr != nil {
+						slog.Warn("farm: block target failed", "id", target.GameID, "err", berr)
+					}
+				} else {
+					slog.Warn("farm: attack failed", "target", target.GameID, "err", err)
+				}
 				break
 			}
 			for unit, count := range tmpl {
@@ -119,7 +138,6 @@ func (a *FarmAction) hasUnits(village *game.Village, tmpl map[string]int) bool {
 func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units map[string]int) error {
 	// Step 1: GET the rally point pre-attack page to collect hidden form fields.
 	preURL := fmt.Sprintf("/game.php?village=%d&screen=place&target=%d", from.ID, target.GameID)
-	slog.Debug("farm: GET pre-attack", "village", from.Name, "url", preURL, "units", units)
 	preHTML, err := a.client.Get(preURL)
 	if err != nil {
 		return fmt.Errorf("attack %d get: %w", target.GameID, err)
@@ -139,13 +157,12 @@ func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units
 
 	// Step 2: POST to confirmation endpoint.
 	confirmURL := fmt.Sprintf("/game.php?village=%d&screen=place&try=confirm", from.ID)
-	slog.Debug("farm: POST confirm", "village", from.Name, "url", confirmURL)
 	confirmHTML, err := a.client.Post(confirmURL, data)
 	if err != nil {
 		return fmt.Errorf("attack %d confirm: %w", target.GameID, err)
 	}
 	if strings.Contains(confirmHTML, `class="error_box"`) {
-		return fmt.Errorf("attack %d: server returned error on confirmation", target.GameID)
+		return fmt.Errorf("attack %d: %w", target.GameID, errTargetBlocked)
 	}
 
 	// Step 3: parse confirmation fields and fire via popup_command AJAX.
@@ -163,7 +180,6 @@ func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units
 	}
 
 	sendURL := fmt.Sprintf("/game.php?village=%d&screen=place&ajaxaction=popup_command", from.ID)
-	slog.Debug("farm: POST send attack", "village", from.Name, "url", sendURL, "target", target.GameID)
 	sendResp, err := a.client.PostAjax(sendURL, confirmData)
 	if err != nil {
 		return fmt.Errorf("attack %d send: %w", target.GameID, err)

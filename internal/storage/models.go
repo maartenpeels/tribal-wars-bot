@@ -44,4 +44,5 @@ type FarmTarget struct {
 	Y            int
 	Points       int
 	LastAttacked time.Time
+	BlockedAt    *time.Time // set when the server rejects an attack; retried after 24 h (beginners' protection wears off)
 }

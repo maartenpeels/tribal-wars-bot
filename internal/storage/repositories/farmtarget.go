@@ -18,7 +18,23 @@ func NewFarmTargetRepository(db *gorm.DB) *FarmTargetRepository {
 
 func (r *FarmTargetRepository) All() ([]storage.FarmTarget, error) {
 	var targets []storage.FarmTarget
-	return targets, r.db.Find(&targets).Error
+	cutoff := time.Now().Add(-24 * time.Hour)
+	return targets, r.db.Where("blocked_at IS NULL OR blocked_at < ?", cutoff).Find(&targets).Error
+}
+
+// BlockTarget stamps a target as currently unattackable; it will be retried after 24 h.
+func (r *FarmTargetRepository) BlockTarget(gameID int64) error {
+	now := time.Now()
+	return r.db.Model(&storage.FarmTarget{}).
+		Where("game_id = ?", gameID).
+		Update("blocked_at", now).Error
+}
+
+// MarkAttacked updates the last_attacked timestamp and clears any block (successful attack proves the target is reachable).
+func (r *FarmTargetRepository) MarkAttacked(gameID int64) error {
+	return r.db.Model(&storage.FarmTarget{}).
+		Where("game_id = ?", gameID).
+		Updates(map[string]any{"last_attacked": time.Now(), "blocked_at": nil}).Error
 }
 
 func (r *FarmTargetRepository) Upsert(t *storage.FarmTarget) error {
@@ -26,13 +42,6 @@ func (r *FarmTargetRepository) Upsert(t *storage.FarmTarget) error {
 		Columns:   []clause.Column{{Name: "game_id"}},
 		DoUpdates: clause.AssignmentColumns([]string{"name", "x", "y", "points"}),
 	}).Create(t).Error
-}
-
-// MarkAttacked updates the last_attacked timestamp for a target.
-func (r *FarmTargetRepository) MarkAttacked(gameID int64) error {
-	return r.db.Model(&storage.FarmTarget{}).
-		Where("game_id = ?", gameID).
-		Update("last_attacked", time.Now()).Error
 }
 
 // DeleteStale removes targets that were discovered before the given cutoff,
