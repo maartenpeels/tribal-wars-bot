@@ -36,11 +36,12 @@ type Model struct {
 	submitCookie chan<- string
 }
 
-func NewModel(submitCookie chan<- string) Model {
+func NewModel(submitCookie chan<- string, debug bool) Model {
 	return Model{
 		dashboard:    views.NewDashboardModel(),
 		logs:         views.NewLogsModel(),
 		submitCookie: submitCookie,
+		debug:        debug,
 	}
 }
 
@@ -70,8 +71,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.current = viewDashboard
 		case "2":
 			m.current = viewLogs
-		case "d":
-			m.debug = !m.debug
 		}
 		if m.current == viewLogs {
 			switch msg.String() {
@@ -185,11 +184,7 @@ func (m Model) renderTabs() string {
 	} else {
 		l = activeTab.Render("2 Logs")
 	}
-	dbg := "d Debug:off"
-	if m.debug {
-		dbg = "d Debug:on"
-	}
-	return d + l + tabStyle.Render("q Quit") + tabStyle.Render(dbg)
+	return d + l + tabStyle.Render("q Quit")
 }
 
 func (m Model) renderBody() string {

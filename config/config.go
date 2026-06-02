@@ -9,11 +9,16 @@ import (
 
 type Config struct {
 	Server      ServerConfig      `toml:"server"`
+	UI          UIConfig          `toml:"ui"`
 	Building    BuildingConfig    `toml:"building"`
 	Troops      TroopsConfig      `toml:"troops"`
 	Scavenging  ScavengingConfig  `toml:"scavenging"`
 	Farming     FarmingConfig     `toml:"farming"`
 	Engine      EngineConfig      `toml:"engine"`
+}
+
+type UIConfig struct {
+	Debug bool `toml:"debug"`
 }
 
 type ServerConfig struct {

@@ -169,7 +169,7 @@ func main() {
 	logCh := make(chan views.LogEntry, 256)
 	slog.SetDefault(slog.New(ui.NewTUIHandler(logCh)))
 
-	rootModel := ui.NewModel(newCookie)
+	rootModel := ui.NewModel(newCookie, cfg.UI.Debug)
 	p := tea.NewProgram(rootModel, tea.WithAltScreen())
 	go ui.NewDispatcher(sched.Events(), eng.Updates(), logCh, authNeeded).Run(ctx, p)
 
