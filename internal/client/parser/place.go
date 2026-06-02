@@ -54,6 +54,21 @@ func ExtractTrainUnitCounts(html string) map[string]int {
 	return out
 }
 
+// ExtractTrainUnitHomeAndTotal parses both the home count and the total count
+// (including units in training queue or away) from a building training page
+// (screen=barracks, screen=stable, screen=garage).
+func ExtractTrainUnitHomeAndTotal(html string) (home, total map[string]int) {
+	home = make(map[string]int)
+	total = make(map[string]int)
+	for _, m := range reTrainUnitCount.FindAllStringSubmatch(html, -1) {
+		h, _ := strconv.Atoi(m[2])
+		t, _ := strconv.Atoi(m[3])
+		home[m[1]] = h
+		total[m[1]] = t
+	}
+	return home, total
+}
+
 // ExtractUnits parses own troops from screen=place&mode=units HTML.
 // Returns home (units at home, available to send) and total (home + on-the-move).
 // Both maps are empty (not an error) when the page has no units table.
