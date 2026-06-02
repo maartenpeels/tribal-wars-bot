@@ -7,6 +7,14 @@ import (
 	"github.com/maartenpeels/tribal-wars-bot/internal/game"
 )
 
+// truncate returns at most n bytes of s, appending "..." if truncated.
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "..."
+}
+
 // Result is returned by every action's Run method.
 type Result struct {
 	Success bool
@@ -14,14 +22,6 @@ type Result struct {
 	// NextRun is how long to wait before running this action again on this village.
 	// Zero means use the scheduler's default delay for this action type.
 	NextRun time.Duration
-}
-
-// truncate returns s truncated to n bytes with an ellipsis if longer.
-func truncate(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[:n] + "…"
 }
 
 // Action is the interface every bot action must implement.

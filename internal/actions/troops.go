@@ -28,8 +28,6 @@ var screenMode = map[string]string{
 	"barracks": "train",
 }
 
-
-
 // FarmTemplates is a list of unit maps for farming. It can be unmarshalled from
 // either a JSON array or a single JSON object (matching stefan2200/TWB template format).
 type FarmTemplates []map[string]int
@@ -51,7 +49,8 @@ func (f *FarmTemplates) UnmarshalJSON(data []byte) error {
 type troopStage struct {
 	Building string                    `json:"building"`
 	Level    int                       `json:"level"`
-	Build    map[string]map[string]int `json:"build"` // screen → unit → target count
+	Upgrades map[string]int            `json:"upgrades"` // unit → target smith level
+	Build    map[string]map[string]int `json:"build"`    // screen → unit → target count
 	Farm     FarmTemplates             `json:"farm"`
 }
 
@@ -86,6 +85,45 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 		return Result{Success: true, NextRun: a.fallback, Message: "no stage unlocked yet"}, nil
 	}
 
+	var smithData map[string]parser.SmithUnit
+
+	if len(stage.Upgrades) > 0 {
+		smithBody, err := a.client.Get(fmt.Sprintf("/game.php?village=%d&screen=smith", village.ID))
+		if err != nil {
+			slog.Warn("troops: fetch smith failed", "village", village.Name, "err", err)
+		} else {
+			smithData = parser.ParseSmithData(smithBody)
+			if smithData == nil {
+				slog.Warn("troops: smith not built yet or data missing", "village", village.Name)
+			}
+
+			if parser.ExtractNextTimer(smithBody) == 0 && smithData != nil {
+				for unit, targetLevel := range stage.Upgrades {
+					u, ok := smithData[unit]
+					if !ok {
+						continue
+					}
+					if u.Level < targetLevel && u.CanResearch {
+						postURL := fmt.Sprintf("/game.php?village=%d&screen=smith&ajaxaction=research", village.ID)
+						data := url.Values{}
+						data.Set("tech_id", unit)
+						data.Set("source", strconv.FormatInt(village.ID, 10))
+						data.Set("h", a.client.LastH())
+						resp, err := a.client.PostAjax(postURL, data)
+						if err != nil {
+							slog.Warn("troops: research POST failed", "village", village.Name, "unit", unit, "err", err)
+						} else if errMsg := parser.ExtractServerError(resp); errMsg != "" {
+							slog.Warn("troops: research rejected", "village", village.Name, "unit", unit, "error", errMsg)
+						} else {
+							slog.Info("troops: started research/leveling", "village", village.Name, "unit", unit, "from", u.Level, "to", targetLevel)
+						}
+						break // one research at a time
+					}
+				}
+			}
+		}
+	}
+
 	var minNext time.Duration
 	var msgs []string
 
@@ -98,7 +136,6 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 			continue
 		}
 
-		// GET the building screen directly (e.g. screen=barracks) — Python TWB does the same.
 		body, err := a.client.Get(fmt.Sprintf("/game.php?village=%d&screen=%s", village.ID, screen))
 		if err != nil {
 			slog.Warn("troops: fetch screen failed", "screen", screen, "err", err)
@@ -107,11 +144,39 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 
 		parser.TryUpdateVillage(body, village)
 
-		unitTotals := parser.ExtractTrainUnitCounts(body)
-		needed := troopsNeeded(unitTotals, targets)
+		if home, total := parser.ExtractTrainUnitHomeAndTotal(body); len(home) > 0 {
+			if village.Units == nil {
+				village.Units = make(map[string]int)
+			}
+			if village.UnitsTotal == nil {
+				village.UnitsTotal = make(map[string]int)
+			}
+			for unit, count := range home {
+				village.Units[unit] = count
+			}
+			for unit, count := range total {
+				if count > village.UnitsTotal[unit] {
+					village.UnitsTotal[unit] = count
+				}
+			}
+		}
+
+		needed := troopsNeeded(village.UnitsTotal, targets)
+
+		// Skip units that are in upgrades but not yet researched at the smith.
+		if smithData != nil {
+			for unit := range needed {
+				if stage.Upgrades[unit] > 0 {
+					if u, ok := smithData[unit]; ok && u.Level == 0 {
+						delete(needed, unit)
+						slog.Debug("troops: skipping unresearched unit", "village", village.Name, "unit", unit)
+					}
+				}
+			}
+		}
 
 		slog.Debug("troops: screen data", "village", village.Name, "screen", screen,
-			"unit_totals", unitTotals, "needed", needed)
+			"unit_totals", village.UnitsTotal, "needed", needed)
 
 		if len(needed) == 0 {
 			slog.Debug("troops: targets already met", "village", village.Name, "screen", screen)
@@ -127,7 +192,7 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 		}
 		postURL := fmt.Sprintf("/game.php?village=%d&screen=%s&ajaxaction=train&mode=%s", village.ID, screen, postMode)
 
-		// Send one request per unit type, matching the Python TWB reference.
+		queued := 0
 		for unit, count := range needed {
 			canQueue := min(count, capacity[unit])
 			if canQueue <= 0 {
@@ -155,6 +220,12 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 				continue
 			}
 
+			if village.UnitsTotal == nil {
+				village.UnitsTotal = make(map[string]int)
+			}
+			village.UnitsTotal[unit] += canQueue
+			queued++
+
 			next := parser.ExtractNextTimer(resp)
 			if next == 0 {
 				next = a.fallback
@@ -163,6 +234,9 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 				minNext = next
 			}
 			msgs = append(msgs, fmt.Sprintf("%s: %dx%s", screen, canQueue, unit))
+		}
+		if queued == 0 {
+			msgs = append(msgs, fmt.Sprintf("%s: need troops, waiting for resources", screen))
 		}
 	}
 
