@@ -73,6 +73,22 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "d":
 			m.debug = !m.debug
 		}
+		if m.current == viewLogs {
+			switch msg.String() {
+			case "up", "k":
+				m.logs = m.logs.ScrollUp(1)
+			case "down", "j":
+				m.logs = m.logs.ScrollDown(1)
+			case "pgup":
+				m.logs = m.logs.ScrollUp(m.height / 2)
+			case "pgdown":
+				m.logs = m.logs.ScrollDown(m.height / 2)
+			case "g":
+				m.logs = m.logs.ScrollDown(99999)
+			case "G":
+				m.logs = m.logs.ScrollUp(99999)
+			}
+		}
 
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
