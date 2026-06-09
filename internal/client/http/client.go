@@ -1,6 +1,7 @@
 package http
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -70,6 +71,9 @@ func (c *Client) Get(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if resp.StatusCode >= 400 {
+		return "", fmt.Errorf("HTTP %d %s", resp.StatusCode, resp.Status)
+	}
 	s := string(body)
 	c.updateTokens(s)
 	return s, nil
@@ -106,6 +110,9 @@ func (c *Client) post(path string, data url.Values, ajax bool) (string, error) {
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return "", err
+	}
+	if resp.StatusCode >= 400 {
+		return "", fmt.Errorf("HTTP %d %s", resp.StatusCode, resp.Status)
 	}
 	s := string(body)
 	c.updateTokens(s)
