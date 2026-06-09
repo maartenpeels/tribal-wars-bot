@@ -76,6 +76,7 @@ func (r *ReportSyncAction) Sync(villages []*game.Village) {
 
 		detail, ok := parser.ParseReport(reportHTML)
 		if !ok {
+			slog.Debug("report sync: could not parse report", "id", reportID)
 			continue
 		}
 
@@ -86,7 +87,7 @@ func (r *ReportSyncAction) Sync(villages []*game.Village) {
 				ReportID:     reportID,
 				ReportedAt:   time.Now(),
 			}); err != nil {
-				slog.Debug("report sync: skip non-target report", "id", reportID)
+				slog.Debug("report sync: failed to mark non-target report as seen", "id", reportID, "err", err)
 			}
 			continue
 		}
