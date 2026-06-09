@@ -46,3 +46,17 @@ type FarmTarget struct {
 	LastAttacked time.Time
 	BlockedAt    *time.Time // set when the server rejects an attack; retried after 24 h (beginners' protection wears off)
 }
+
+// FarmReport records the outcome of one attack for loot-tier calculation.
+type FarmReport struct {
+	gorm.Model
+	TargetGameID int64     `gorm:"index"`
+	ReportID     int64     `gorm:"uniqueIndex"`
+	ReportedAt   time.Time
+	LootWood     int
+	LootClay     int
+	LootIron     int
+	OwnSent      int
+	OwnLost      int
+	HasDefenders bool
+}
