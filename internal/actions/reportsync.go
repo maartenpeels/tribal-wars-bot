@@ -116,4 +116,8 @@ func (r *ReportSyncAction) Sync(villages []*game.Village) {
 			}
 		}
 	}
+
+	if err := r.reports.DeleteOlderThan(time.Now().Add(-30 * 24 * time.Hour)); err != nil {
+		slog.Warn("report sync: prune old reports failed", "err", err)
+	}
 }

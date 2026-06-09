@@ -179,7 +179,7 @@ const (
 
 func lootTier(reports []storage.FarmReport, highThreshold, lowThreshold int) lootTierVal {
 	if len(reports) == 0 {
-		return tierLow
+		return tierNormal
 	}
 	var total int
 	for _, r := range reports {
