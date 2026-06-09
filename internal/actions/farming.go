@@ -94,7 +94,10 @@ func (a *FarmAction) Run(_ context.Context, village *game.Village) (Result, erro
 
 	reportsByTarget := make(map[int64][]storage.FarmReport, len(allTargets))
 	for _, t := range allTargets {
-		reps, _ := a.reports.LatestForTarget(t.GameID, a.reportLookback)
+		reps, err := a.reports.LatestForTarget(t.GameID, a.reportLookback)
+		if err != nil {
+			slog.Warn("farm: load reports failed", "target", t.GameID, "err", err)
+		}
 		reportsByTarget[t.GameID] = reps
 	}
 
@@ -169,9 +172,9 @@ func RankTargets(
 type lootTierVal int
 
 const (
-	tierLow    lootTierVal = iota
-	tierNormal lootTierVal = iota
-	tierHigh   lootTierVal = iota
+	tierLow lootTierVal = iota
+	tierNormal
+	tierHigh
 )
 
 func lootTier(reports []storage.FarmReport, highThreshold, lowThreshold int) lootTierVal {
