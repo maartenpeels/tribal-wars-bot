@@ -10,14 +10,18 @@ import (
 )
 
 func TestParseVillage(t *testing.T) {
-	html, err := os.ReadFile("testdata/village.html")
-	require.NoError(t, err)
+	for _, file := range []string{"testdata/village.html", "testdata/village_premium.html"} {
+		t.Run(file, func(t *testing.T) {
+			html, err := os.ReadFile(file)
+			require.NoError(t, err)
 
-	v, err := parser.ParseVillage(string(html))
-	require.NoError(t, err)
+			v, err := parser.ParseVillage(string(html))
+			require.NoError(t, err)
 
-	assert.Greater(t, v.ID, int64(0))
-	assert.NotEmpty(t, v.Name)
-	assert.Greater(t, v.Storage, 0)
-	assert.NotEmpty(t, v.Buildings)
+			assert.Greater(t, v.ID, int64(0))
+			assert.NotEmpty(t, v.Name)
+			assert.Greater(t, v.Storage, 0)
+			assert.NotEmpty(t, v.Buildings)
+		})
+	}
 }

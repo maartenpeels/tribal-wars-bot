@@ -14,6 +14,10 @@ var reUnitCount = regexp.MustCompile(`data-unit-count="(\d+)" class='unit-item u
 // reFormInput matches hidden input fields: name before value in the same tag.
 var reFormInput = regexp.MustCompile(`(?s)<input[^>]+name="([^"]+)"[^>]+value="([^"]*)"`)
 
+// reTrainQueueEntry matches a queued training row by anchoring on the CSS class that
+// encodes the unit type, then capturing the integer count that follows the sprite div.
+var reTrainQueueEntry = regexp.MustCompile(`unit_sprite_smaller (\w+)"></div>\s+(\d+)`)
+
 // ExtractFormFields returns all input name→value pairs from the HTML, suitable
 // for re-submitting a form (e.g. the rally point pre-attack and confirmation pages).
 func ExtractFormFields(html string) map[string]string {
@@ -67,6 +71,18 @@ func ExtractTrainUnitHomeAndTotal(html string) (home, total map[string]int) {
 		total[m[1]] = t
 	}
 	return home, total
+}
+
+// ExtractTrainQueue parses the training queue on a building training page
+// (screen=barracks, screen=stable). Returns how many of each unit are currently
+// queued (including the batch currently in training).
+func ExtractTrainQueue(html string) map[string]int {
+	out := make(map[string]int)
+	for _, m := range reTrainQueueEntry.FindAllStringSubmatch(html, -1) {
+		n, _ := strconv.Atoi(m[2])
+		out[m[1]] += n
+	}
+	return out
 }
 
 // ExtractUnits parses own troops from screen=place&mode=units HTML.

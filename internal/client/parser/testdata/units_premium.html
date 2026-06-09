@@ -1,0 +1,721 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+	<title>thetallhobbit's dorp (587|456) - Tribal Wars - Wereld 115</title>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+	<link id="favicon" rel="shortcut icon"  href="/favicon.ico" />
+
+	<link rel="stylesheet" type="text/css" href="https://dsnl.innogamescdn.com/assets/nl115/merged/game.610fc6.css" />
+
+			<link rel="stylesheet" type="text/css" href="https://dsnl.innogamescdn.com/assets/nl115/css/game/village_place.75d02e.css" />
+
+			<link rel="stylesheet" type="text/css" href="https://dsnl.innogamescdn.com/assets/nl115/css/game/unit_stats.4f4077.css" />
+
+	
+    <script src="https://dsnl.innogamescdn.com/assets/nl115/js/lang.nl_NL.c6056a.js"></script>
+
+	<script type="text/javascript" src="https://dsnl.innogamescdn.com/assets/nl115/js/game/Modules/config_prepared.ea1e8e.js"></script>
+
+	<script type="text/javascript" src="https://dsnl.innogamescdn.com/assets/nl115/merged/game.97fda5.js"></script>
+
+	<script type="text/javascript" src="https://dsnl.innogamescdn.com/assets/nl115/merged/game.nl_NL.107b09.js"></script>
+
+	
+	
+	
+	<script type="text/javascript">
+        var sds = false;
+		var image_base = "https://dsnl.innogamescdn.com/asset/f202b029/graphic/";
+		var mobile = false;
+		var mobile_on_normal = false;
+        var mobiledevice = false;
+		var premium = true;
+		var server_utc_diff = 7200;
+
+		TribalWars.updateGameData({"player":{"id":488015109,"name":"thetallhobbit","ally":"0","ally_level":null,"ally_member_count":null,"sitter":"0","sleep_start":"0","sitter_type":"normal","sleep_end":"0","sleep_last":"0","email_valid":"1","villages":"1","incomings":"0","supports":"0","knight_location":"9390","knight_unit":"486026264","rank":1525,"points":"247","date_started":"1780064776","is_guest":"0","confirmation_skipping_hash":"","quest_progress":"0","points_formatted":"247","rank_formatted":"1<span class=\"grey\">.<\/span>525","pp":"260","new_ally_application":0,"new_ally_invite":"0","new_buddy_request":"0","new_daily_bonus":"0","new_forum_post":0,"new_post_notification":0,"new_igm":"0","new_items":"0","new_report":"3","new_quest":"1"},"quest":{"use_questlines":true},"features":{"Premium":{"possible":true,"active":true},"AccountManager":{"possible":false,"active":false},"FarmAssistent":{"possible":true,"active":false}},"village":{"id":9390,"name":"thetallhobbit's dorp","display_name":"thetallhobbit's dorp (587|456) C45","wood":974,"wood_prod":0.070776548989269,"wood_float":974.4384159938108,"stone":113,"stone_prod":0.044979850173966,"stone_float":113.17588943548907,"iron":10,"iron_prod":0.044979850173966,"iron_float":10.175889435489065,"pop":301,"pop_max":452,"x":587,"y":456,"trader_away":0,"storage_max":2285,"bonus_id":null,"bonus":{"wood":1.09,"stone":1.09,"iron":1.09},"buildings":{"main":"9","barracks":"5","stable":"0","garage":"0","watchtower":"0","snob":"0","smith":"3","place":"1","statue":"1","market":"3","wood":"10","stone":"7","iron":"7","farm":"5","storage":"5","hide":"1","wall":"3"},"player_id":488015109,"modifications":0,"points":247,"last_res_tick":1780433806000,"coord":"587|456","is_farm_upgradable":true},"nav":{"parent":3},"link_base":"\/game.php?village=9390&amp;screen=","link_base_pure":"\/game.php?village=9390&screen=","csrf":"8ffd1728","world":"nl115","market":"nl","RTL":false,"version":"f202b029 release_8.427\n","majorVersion":"8.427","screen":"place","mode":"units","device":"desktop","pregame":false,"units":["spear","sword","axe","spy","light","heavy","ram","catapult","knight","snob","militia"],"locale":"nl_NL","group_id":"0","time_generated":1780433806007});
+		var csrf_token = '8ffd1728';
+			
+		UI.AutoComplete.url = '/game.php?village=9390&screen=api&ajaxaction=autocomplete&h=8ffd1728';
+		ScriptAPI.url = '/game.php?village=9390&screen=api&ajax=save_script';
+		ScriptAPI.version = parseFloat(game_data.majorVersion);
+
+		
+				VillageContext._urls.overview = '/game.php?village=__village__&screen=overview';
+		VillageContext._urls.info = '/game.php?village=9390&screen=info_village&id=__village__';
+		VillageContext._urls.fav = '/game.php?village=9390&screen=info_village&id=__village__&ajaxaction=add_target&json=1&h=8ffd1728';
+		VillageContext._urls.unfav = '/game.php?village=9390&screen=info_village&id=__village__&ajaxaction=del_target&json=1&h=8ffd1728';
+		VillageContext._urls.claim = '/game.php?village=9390&screen=info_village&id=__village__&ajaxaction=toggle_reserve_village&json=1&h=8ffd1728';
+		VillageContext._urls.market = '/game.php?village=9390&screen=market&mode=send&target=__village__';
+		VillageContext._urls.place = '/game.php?village=9390&screen=place&target=__village__';
+		VillageContext._urls.recruit = '/game.php?village=9390&screen=train&village=__village__';
+		VillageContext._urls.map = '/game.php?village=9390&screen=map&beacon=1&id=__village__';
+		VillageContext._urls.unclaim = VillageContext._urls.claim;
+        VillageContext.claim_enabled = false;
+        VillageContext.igm_enabled = true;
+        VillageContext.send_troops_enabled = true;
+        VillageContext.send_attack_disabled = false;
+				
+
+		
+		TribalWars._settings = {"sound":0,"map_casual_hide":1,"map_show_watchtower":0,"inline_notification_building":1,"chat_enabled":0,"chat_sound_enabled":1,"pn_suppress_prompt":1,"disable_quest_arrows":0,"disable_forum_notifications":0,"topo_show_relics":0};
+
+		$(document).ready( function() {
+			VillageContext.init();
+            UnitPopup.initLinks();
+			Quests.setQuestData({"1060":{"id":1060,"questline":1,"goals":{"buildings":[{"building":"main","level":7},{"building":"barracks","level":5},{"building":"wall","level":5}]},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/big_buildings\/main1.webp","summary":"Upgrade je Hoofdgebouw","description":"Upgrade je Hoofdgebouw naar level 7.","completed":true},{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/big_buildings\/barracks1.webp","summary":"Upgrade je Kazerne","description":"Upgrade je Kazerne naar level 5.","completed":true},{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/big_buildings\/wall1.webp","summary":"Upgrade je Muur","description":"Upgrade je Muur naar level 5.","completed":false}],"objective":"Je hoofdgebouw, kazerne en muur zijn enkele van de belangrijkste gebouwen in je dorp. Hiermee kun je sneller upgraden en nieuwe gebouwen bouwen, sneller troepen rekruteren en je kostbare grondstoffen beschermen tegen potenti\u00eble aanvallers. Laten we ze upgraden om ervoor te zorgen dat ons dorp welvarend blijft.","goals_completed":3,"goals_total":7,"rewards":[{"small_image":false,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/package1.webp","text":"Level 1 vlag","flag":{"description":"Level 1 vlag","level":1,"type":null}}],"rewards_html":[{"small_image":false,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/package1.webp","text":"Level 1 vlag","html":"<div style=\"align-items: center;display: flex;margin: 1.5em 0 0 -1em;\"><img src=\"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/small\/1.webp\" alt=\"\" \/> Level 1 vlag<\/div>"}],"opened":true,"finished":false,"hide":false,"can_be_skipped":false,"title":"Commandostructuur","icon":"m\/ios\/o_hq.png","state":"active","goal_state":"new","quest_system":5},"1235":{"id":1235,"questline":2,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/quests\/goals\/militia.webp","summary":"Activeer je burgerwacht.","description":"Ga naar je boerderij om de burgerwacht te activeren.","completed":false}],"objective":"Als je een burgerwacht opricht, kun je je lokale bevolking oproepen om te helpen hun dorp mee te verdedigen en zo een \u200b\u200bvijand ervan te weerhouden aan te vallen. Wanneer je de burgerwacht hebt opgericht, kun je naar de boerderij gaan om je dorpelingen ter verdediging op te roepen. Als je je bevolking wegroept van hun taken, zal dit een tijdje een negatief effect hebben op de productiesnelheid van grondstoffen.","goals_completed":0,"goals_total":1,"rewards":[],"rewards_html":[],"opened":false,"finished":false,"hide":false,"can_be_skipped":false,"title":"Naar de wapens","icon":"m\/ios\/o_fa.png","state":"active","goal_state":"new","quest_system":5},"1250":{"id":1250,"questline":2,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/quests\/goals\/attack.webp","summary":"Plunder 5 dorpen","description":"Val aan en plunder 5 dorpen","completed":false}],"objective":"Een constante stroom van aanvallen zorgt ervoor dat je de grondstoffen verzamelt die nodig zijn om sneller te groeien dan je buren. Vul je opslagplaats met de grondstoffen geproduceerd door andere dorpen door ze aan te vallen en te plunderen. Plunder zo snel mogelijk 5 dorpen.","goals_completed":0,"goals_total":1,"rewards":[{"feature":"10 dagen van de Farm-assistent feature gratis"}],"rewards_html":[{"small_image":false,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/premium\/features\/FarmAssistent.webp","text":"Je kunt de Farm-assistent functie voor 10 dagen gratis gebruiken.","html":"<div style=\"align-items: center;display: flex;margin: 0 0 0 -1em;\">10 dagen gratis&nbsp;<img src=\"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/icons\/farm_assistent.webp\" title=\"Farm-assistent\" alt=\"\" class=\"\" \/><\/div>"}],"opened":false,"finished":false,"hide":false,"can_be_skipped":false,"title":"Plunderen en roven","icon":"m\/ios\/o_fa.png","state":"active","goal_state":"new","quest_system":5},"1305":{"id":1305,"questline":6,"goals":{"buildings":[{"building":"market","level":5}]},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/big_buildings\/market1.webp","summary":"Upgrade je Marktplaats","description":"Upgrade je Marktplaats naar level 5.","completed":false}],"objective":"Door je marktplaats te upgraden, kun je meer aanbiedingen accepteren en meer grondstoffen rechtstreeks naar anderen sturen.","goals_completed":0,"goals_total":1,"rewards":[],"rewards_html":[],"opened":true,"finished":false,"hide":false,"can_be_skipped":false,"title":"De handelaar","icon":"m\/ios\/o_market.png","state":"active","goal_state":"new","quest_system":5},"1315":{"id":1315,"questline":6,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/quests\/goals\/assign_flag.webp","summary":"Wijs een vlag aan jouw dorp toe","description":"Ga naar het vlaggenscherm vanuit je dorpsoverzicht om een vlag toe te wijzen.","completed":false}],"objective":"De vlag die je hebt ontvangen als beloning voor het voltooien van een van de vorige opdrachten kan aan je dorp worden toegewezen om het bonussen te geven.","goals_completed":0,"goals_total":1,"rewards":[{"small_image":false,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/package1.webp","text":"Level 1 vlag","flag":{"description":"Level 1 vlag","level":1,"type":null}}],"rewards_html":[{"small_image":false,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/package1.webp","text":"Level 1 vlag","html":"<div style=\"align-items: center;display: flex;margin: 1.5em 0 0 -1em;\"><img src=\"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/small\/1.webp\" alt=\"\" \/> Level 1 vlag<\/div>"}],"opened":true,"finished":false,"hide":false,"can_be_skipped":false,"title":"De vlag hijsen","icon":"m\/ios\/o_market.png","state":"active","goal_state":"new","quest_system":5},"1320":{"id":1320,"questline":6,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/big_buildings\/place1.webp","summary":"Schakel de rooftocht functie vrij in de verzamelplaats","description":"Om de rooftochtfunctie te gebruiken moet je de eerste optie vrijschakelen in de verzamelplaats.","completed":false},{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/quests\/goals\/scavenging.webp","summary":"Start de rooftocht met minimaal 10 bevolking","description":"Bereid je eerste rooftocht voor door ten minste 10 bevolking te gebruiken in \u00e9\u00e9n van de opties.","completed":false}],"objective":"Je eenheden kunnen rooftochten uitvoeren in de omgeving van het dorp om grondstoffen te verzamelen. Rooftochten zijn een goede manier om meer grondstoffen te krijgen. Als je eenheden eenmaal hebt weggestuurd, kun je de opdracht niet ongedaan maken. Je moet dan wachten tot ze terug zijn.","goals_completed":0,"goals_total":3,"rewards":[],"rewards_html":[],"opened":true,"finished":false,"hide":false,"can_be_skipped":false,"title":"Rooftocht I","icon":"m\/ios\/o_market.png","state":"active","goal_state":"new","quest_system":5},"1400":{"id":1400,"questline":7,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/quests\/goals\/village_renamed.webp","summary":"Verander de naam van je dorp","description":"Verander de naam van je dorp in het hoofdgebouw onderaan het scherm.","completed":false}],"objective":"Je kunt dorpen een nieuwe naam geven in het hoofdgebouw.","goals_completed":0,"goals_total":1,"rewards":[],"rewards_html":[],"opened":true,"finished":false,"hide":false,"can_be_skipped":false,"title":"Een waardige naam","icon":"m\/ios\/o_friends.png","state":"active","goal_state":"new","quest_system":5},"1805":{"id":1805,"questline":11,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/big_buildings\/place1.webp","summary":"Simulator","description":"Test de simulator om bekend te worden met hoe geluk en moraal je successen kan be\u00efnvloeden. Deze vind je op de verzamelplaats.","completed":false}],"objective":"Er zijn veel factoren die van invloed zijn op wie een aanval wint, waaronder het muurniveau, het aantal troepen en geluk. Je kunt de simulator gebruiken om met deze factoren te experimenteren en zo de strijd nauwkeurig te plannen.","goals_completed":0,"goals_total":1,"rewards":[{"small_image":false,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/package1.webp","text":"Level 1 vlag","flag":{"description":"Level 1 vlag","level":1,"type":null}}],"rewards_html":[{"small_image":false,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/package1.webp","text":"Level 1 vlag","html":"<div style=\"align-items: center;display: flex;margin: 1.5em 0 0 -1em;\"><img src=\"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/small\/1.webp\" alt=\"\" \/> Level 1 vlag<\/div>"}],"opened":false,"finished":false,"hide":false,"can_be_skipped":false,"title":"Bepalende factoren","icon":"m\/ios\/o_recruit.png","state":"active","goal_state":"new","quest_system":5},"1815":{"id":1815,"questline":11,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/quests\/goals\/recruit_troops.webp","summary":"Rekruteer extra troepen","description":"Rekruteer nog meer troepen tot je een leger hebt van ten minste 200 eenheden.","completed":false}],"objective":"Als je dorp leeg is, kan het gemakkelijk worden ingenomen of geplunderd. Je moet altijd eenheden rekruteren tijdens het upgraden van het dorp.","goals_completed":0,"goals_total":1,"rewards":[],"rewards_html":[],"opened":false,"finished":false,"hide":false,"can_be_skipped":false,"title":"Een leger opbouwen I","icon":"m\/ios\/o_recruit.png","state":"active","goal_state":"new","quest_system":5},"1925":{"id":1925,"questline":13,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/relic_system\/relic_logo.webp","summary":"Kies een starterrelikwie","description":"Ga naar de schatkist om een starterrelikwie te kiezen. Je vindt de schatkist naast je Inventaris en de knop vlaggen op je browser of via het menu op je mobiel.","completed":false}],"objective":"Relikwie\u00ebn zijn krachtige items die bonussen geven aan je dorpen in een nabije omgeving. Je kunt verschillende relikwie\u00ebn toewijzen met je dorp of je kunt relikwie\u00ebn samenvoegen om een krachtigere relikwie te maken.","goals_completed":0,"goals_total":1,"rewards":[{"small_image":false,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/medium\/1_1.webp","text":"+4% verhoogde grondstoffenproductie","flag":{"description":"Level 1 vlag","level":1,"type":1}}],"rewards_html":[{"small_image":false,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/medium\/1_1.webp","text":"+4% verhoogde grondstoffenproductie","html":"<img src=\"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/flags\/small\/1.webp\" alt=\"\" \/> +4% verhoogde grondstoffenproductie"}],"opened":true,"finished":false,"hide":false,"can_be_skipped":false,"title":"Kies je relikwie","icon":"m\/ios\/o_relic.png","state":"active","goal_state":"new","quest_system":5},"7025":{"id":7025,"questline":3,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/quests\/goals\/knight.webp","summary":"Ridder bereikt level 8","description":"Verdien genoeg ervaring met je ridder om level 8 te bereiken.","completed":false},{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/quests\/goals\/knight.webp","summary":"Leer je ridder een skill van type 2","description":"Gebruik een skillboek vanuit je inventaris om je ridder een nieuwe skill te leren vanuit de 2de niveau, dit kan als je ridder level 8 bereikt.","completed":false}],"objective":"Je ridder kan verschillende skills leren die je troepen en dorpen helpen. Op lage niveaus is alleen het eerste type skills beschikbaar voor je ridder. Naarmate je ridder hogere niveaus haalt, worden de volgende typen skills beschikbaar. De volgende typen skills zijn beschikbaar op niveaus 8, 16 en 24.","goals_completed":0,"goals_total":3,"rewards":[],"rewards_html":[],"opened":true,"finished":false,"hide":false,"can_be_skipped":false,"title":"Geavanceerde training","icon":"m\/ios\/o_knight.png","state":"active","goal_state":"new","quest_system":5},"7030":{"id":7030,"questline":3,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/quests\/goals\/knight.webp","summary":"Leer je ridder alle 4 niveaus van een skill","description":"Gebruik skillboeken uit je inventaris om de kennis van je ridder te verbeteren.","completed":false}],"objective":"Je ridder kan 12 verschillende vaardigheden leren. Elk van deze vaardigheden is onderverdeeld in 4 niveaus. Elk niveau verbetert de bonussen die je ridder geeft, maar het laatste niveau van elke skill geeft een aanzienlijk grotere bonus. Het is misschien een goed idee om je ridder te specialiseren in bepaalde skills.","goals_completed":0,"goals_total":1,"rewards":[],"rewards_html":[],"opened":true,"finished":false,"hide":false,"can_be_skipped":false,"title":"Gezel","icon":"m\/ios\/o_knight.png","state":"active","goal_state":"new","quest_system":5},"11279":{"id":11279,"questline":null,"goals":{},"goals_html":[{"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/events\/seas_of_fortune\/logo.webp","summary":"Regio's geexploreerd","description":"Verken 3 regios.","completed":false}],"objective":"Verken het eiland.","goals_completed":0,"goals_total":1,"rewards":[{"small_image":true,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/events\/seas_of_fortune\/daily_grant_small.webp","text":"10 Bemanningsleden <img class=\"tooltip event-mini-icon\" src=\"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/events\/seas_of_fortune\/daily_grant_small.webp\">"}],"rewards_html":[{"small_image":true,"image":"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/events\/seas_of_fortune\/daily_grant_small.webp","text":"10 Bemanningsleden <img class=\"tooltip event-mini-icon\" src=\"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/events\/seas_of_fortune\/daily_grant_small.webp\">","html":"<span style=\"white-space:nowrap;line-height: 18px\"><img src=\"https:\/\/dsnl.innogamescdn.com\/asset\/f202b029\/graphic\/events\/seas_of_fortune\/daily_grant_small.webp\" title=\"Rekruteer bemanningsleden om expedities naar de Nieuwe Wereld te sturen\" alt=\"\" class=\"tooltip event-mini-icon\" \/> 10 Bemanningsleden<\/span>"}],"opened":true,"finished":false,"hide":false,"can_be_skipped":false,"title":"Verkennen","icon":"events\/seas_of_fortune\/icon.jpg","state":"active","goal_state":"new","quest_system":5}});
+		});
+	</script>
+	</head><body id="ds_body" class="desktop    has-pa" dir="ltr"
+      >
+
+	<div class="top_bar">
+		<div class="bg_left"> </div>
+		<div class="bg_right"> </div>
+	</div>
+	<div class="top_shadow"> </div>
+	<div class="top_background"> </div>
+
+        <div class="questlog_placeholder">&nbsp;</div>
+
+	<table id="main_layout" cellspacing="0">
+		<tr style="height: 48px;">
+			<td class="topbar left fixed"></td>
+			<td class="topbar center fixed">
+				<div id="topContainer">
+					<table id="topTable" style="text-align: center;" cellspacing="0" class="menu-village-standard">
+						<tr>
+							<td style="text-align: center;">
+								<table class="menu nowrap menu-village-standard" style="white-space: nowrap; ">
+									<tr id="menu_row">
+										<td class="menu-side"></td>
+																				<td class="menu-item">
+											<a href="/game.php?village=9390&amp;screen=overview_villages">
+												<span class="icon header overview"></span>
+												Overzichten
+											</a>
+											<table cellspacing="0" class="menu_column"><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=combined">Gecombineerd</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=prod">Productie</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=trader">Transport</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=units">Troepen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=commands">Bevelen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=incomings">Aankomend</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=buildings">Gebouwen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=tech">Ontwikkeling</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=groups">Groepen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=accountmanager">Account Manager</a></td></tr><tr><td class="bottom"><div class="corner"></div><div class="decoration"></div></td></tr></table>
+										</td>
+
+										<td id="header_menu_link_map" class="menu-item tooltip-delayed" title="Kaart<br/> :: toetsenbord snelkoppelingen: &lt;b&gt;m&lt;/b&gt;">
+											<a href="/game.php?village=9390&amp;screen=map">
+												<span class="icon header map2"></span>
+												Kaart
+											</a>
+										</td>
+
+										<td class="menu-item">
+											<a href="/game.php?village=9390&amp;screen=report">
+												<span id="new_report" class="icon header new_report"></span>
+												Berichten
+												<span id="menu_report_count" class="badge badge-report">(3)</span>
+											</a>
+											<table cellspacing="0" class="menu_column"><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=all">Alle<span class="badge badge-report"> (3)</span></a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=attack">Aanval</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=defense">Verdediging</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=support">Ondersteuning</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=trade">Handel</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=event">Evenementen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=other">Overig</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=forwarded">Doorgestuurd</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=public">Publiek</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=filter">Filter</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=report&amp;mode=groups">Map</a></td></tr><tr><td class="bottom"><div class="corner"></div><div class="decoration"></div></td></tr></table>
+										</td>
+
+                                        <!-- mail -->
+                                                                                    <td class="menu-item">
+                                                <a href="/game.php?village=9390&amp;screen=mail">
+                                                    <span id="new_mail" class="icon header new_mail_faded"></span>
+                                                    Mededelingen
+                                                    <span id="menu_mail_count" class="badge badge-mail"></span>
+                                                </a>
+                                                <table cellspacing="0" class="menu_column"><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=mail&amp;mode=in">Mededelingen<span class="badge badge-mail"> </span></a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=mail&amp;mode=mass_out">Rondschrijven</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=mail&amp;mode=new">Mededeling schrijven</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=mail&amp;mode=address">Adresboek</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=mail&amp;mode=groups">Map</a></td></tr><tr><td class="bottom"><div class="corner"></div><div class="decoration"></div></td></tr></table>
+                                            </td>
+                                        
+																					<td>
+																									<a id="manager_icon_farm" class="manager_icon tooltip-delayed" style="background-image:url('https://dsnl.innogamescdn.com/asset/f202b029/graphic/icons/farm_assistent.webp')" href="/game.php?village=9390&amp;screen=am_farm" title="Farm-assistent">&nbsp;</a>
+																																					<a class="manager_icon tooltip-delayed" style="background-image:url('https://dsnl.innogamescdn.com/asset/f202b029/graphic/icons/account_manager.webp')" href="/game.php?village=9390&amp;screen=accountmanager" title="Account Manager">&nbsp;</a>
+																							</td>
+										
+										<!-- ranking -->
+										<td class="menu-item lpad"> </td>
+																				<td class="menu-item" id="topdisplay">
+											<div class="bg">
+												<a href="/game.php?village=9390&amp;screen=ranking">Ranglijst</a>
+												<div class="rank">(<span id="rank_rank">1<span class="grey">.</span>525</span>.|<span id="rank_points">247</span> P)</div>
+												<table cellspacing="0" class="menu_column"><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=ally">Stammen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=player">Spelers</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=dominance">Wereld dominantie</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=con_ally">Continent stammen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=con_player">Continent spelers</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=kill_ally">Verslagen tegenstanders (stam)</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=kill_player">Verslagen tegenstanders</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=awards">Prestaties</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=in_a_day">In één dag</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=ranking&amp;mode=wars">Stammenoorlogen</a></td></tr><tr><td class="bottom"><div class="corner"></div><div class="decoration"></div></td></tr></table>
+											</div>
+										</td>
+																				<td class="menu-item rpad"> </td>
+
+                                        <!-- tribe -->
+                                                                                    <td class="menu-item">
+                                                <a href="/game.php?village=9390&amp;screen=ally">
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                    Stam
+                                                    <span id="menu_counter_ally" class="badge badge-ally-forum"></span>
+                                                </a>
+                                                <div class="buttonicon">
+                                                    <a href="/game.php?village=9390&amp;screen=ally"  style="display:inline"><span id="tribe_forum_indicator" class="icon header no_new_post"></span></a>
+                                                </div>
+                                                                                            </td>
+                                        
+										<!-- profile -->
+										<td class="menu-item">
+											<a href="/game.php?village=9390&amp;screen=info_player">
+												<span class="icon header profile"></span>
+												Profiel
+												<span id="menu_counter_profile" class="badge"></span>
+											</a>
+											<table cellspacing="0" class="menu_column"><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=info_player">thetallhobbit</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=relic_system">Schatkist</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=inventory">Inventaris<span class="badge badge-inventory"> </span></a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=info_player&amp;mode=awards">Prestaties</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=info_player&amp;mode=stats_own">Statistieken</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=buddies">Vrienden<span class="badge badge-buddy"> </span></a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=info_player&amp;mode=daily_bonus">Dagelijkse bonus<span class="badge badge-daily-bonus"> </span></a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=mentor">Mentor</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=info_player&amp;mode=block">Blokkeerlijst </a></td></tr><tr><td class="bottom"><div class="corner"></div><div class="decoration"></div></td></tr></table>
+										</td>
+
+										<!-- premium -->
+										<td class="menu-item">
+											<a href="/game.php?village=9390&amp;screen=premium">
+												<span class="coinbag coinbag-header"></span>&nbsp;<span id="premium_points">260</span>
+												<span id="premium_points_buy"></span>
+											</a>
+											<table cellspacing="0" class="menu_column"><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=premium&amp;mode=use">Beschrijving</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=premium&amp;mode=premium" class="premium-buy">Koop</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=premium&amp;mode=cosmetics">Cosmetica</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=premium&amp;mode=transfer">Overdragen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=premium&amp;mode=log">Punten protocol</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=premium&amp;mode=feature_log">Feature protocol</a></td></tr><tr><td class="bottom"><div class="corner"></div><div class="decoration"></div></td></tr></table>
+										</td>
+
+										<!-- settings -->
+										<td class="menu-item">
+											<a href="/game.php?village=9390&amp;screen=settings">
+												<span class="icon header settings"></span>
+												Instellingen
+											</a>
+											<table cellspacing="0" class="menu_column"><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=settings">Spelinstellingen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=account">Account</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=linked">Gelinkte accounts</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=move">Opnieuw beginnen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=transfer">Casual overstap</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=quickbar">Snelschakellijst</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=workshop">Scriptbibliotheek</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=workshop_author">Auteur van Community Scripts</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=share">Verbinding delen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=vacation">Vakantievervanging</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=logins">Aanmeldingen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=poll">Peiling</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=ref&amp;source=settings_menu">Spelers uitnodigen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=push">Pushnotificaties</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=notify">Notificaties per e-mail</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=command_sharing">Bevelen delen</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=village_notes_sharing">Dorpsnotities</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=ticket" target="_blank">Supportaanvraag</a></td></tr><tr><td class="menu-column-item"><a href="/game.php?village=9390&amp;screen=settings&amp;mode=ticket&amp;data_usage=1" target="_blank">Opties datagebruik</a></td></tr><tr><td class="bottom"><div class="corner"></div><div class="decoration"></div></td></tr></table>
+										</td>
+										
+										<td class="menu-side"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/loading.gif" id="loading_content" style="display: none" alt="" class="" /></td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+					</table>
+
+                    				</div>
+			</td>
+			<td class="topbar right fixed"> </td>
+
+		</tr>
+		<tr class="shadedBG">
+
+			<td class="bg_left">
+				<div class="bg_left"> </div>
+			</td>
+
+			<td class="maincell" style="width: 850px;">
+				<div style="position:fixed;">
+					<div class="questlog" id="questlog_new">
+													<div class="quest" id="new_quest" onclick="Questlines.showDialog(0, 'main-tab')"></div>
+																							</div>
+				</div>
+
+			
+			
+			<br class="newStyleOnly" />
+	        	        				<table id="quickbar_outer" align="center" width="100%" cellspacing="0" >
+					<tr>
+						<td>
+							<table id="quickbar_inner" style="border-collapse: collapse;" width="100%">
+								<tr class="topborder">
+									<td class="left"> </td>
+									<td class="main"> </td>
+									<td class="right"> </td>
+								</tr>
+								<tr>
+									<td class="left"> </td>
+									<td id="quickbar_contents" class="main">
+										<ul class="menu quickbar">
+																						
+																																				 													<li  class="quickbar_item" data-hotkey="1">
+														<span>
+															<a class="quickbar_link" data-hash="7843128499689e43baba42bab06dc4fa" href="/game.php?village=9390&amp;screen=main"  >
+																<img class="quickbar_image" data-src="https://dsnl.innogamescdn.com/asset/f202b029/graphic//buildings/main.png" alt="">Hoofdgebouw
+															</a>
+														</span>
+													</li>
+																																																													 													<li  class="quickbar_item" data-hotkey="2">
+														<span>
+															<a class="quickbar_link" data-hash="d19a9592b32578e63c1cb2dffa78cbe2" href="/game.php?village=9390&amp;screen=train"  >
+																<img class="quickbar_image" data-src="https://dsnl.innogamescdn.com/asset/f202b029/graphic//buildings/barracks.png" alt="">Rekruteren
+															</a>
+														</span>
+													</li>
+																																																													 													<li  class="quickbar_item" data-hotkey="3">
+														<span>
+															<a class="quickbar_link" data-hash="8708802b51699a4f36571e77aedce6e2" href="/game.php?village=9390&amp;screen=snob"  >
+																<img class="quickbar_image" data-src="https://dsnl.innogamescdn.com/asset/f202b029/graphic//buildings/snob.png" alt="">Adelshoeve
+															</a>
+														</span>
+													</li>
+																																																													 													<li  class="quickbar_item" data-hotkey="4">
+														<span>
+															<a class="quickbar_link" data-hash="3f69e37073fa8329448b02773dadd5ef" href="/game.php?village=9390&amp;screen=smith"  >
+																<img class="quickbar_image" data-src="https://dsnl.innogamescdn.com/asset/f202b029/graphic//buildings/smith.png" alt="">Smederij
+															</a>
+														</span>
+													</li>
+																																																													 													<li  class="quickbar_item" data-hotkey="5">
+														<span>
+															<a class="quickbar_link" data-hash="cc5ffd9297792b3360ffc14dba7edf5f" href="/game.php?village=9390&amp;screen=place"  >
+																<img class="quickbar_image" data-src="https://dsnl.innogamescdn.com/asset/f202b029/graphic//buildings/place.png" alt="">Verzamelplaats
+															</a>
+														</span>
+													</li>
+																																																													 													<li  class="quickbar_item" data-hotkey="6">
+														<span>
+															<a class="quickbar_link" data-hash="7d6f4d2c6f77d1637b4c3578dffa4b47" href="/game.php?village=9390&amp;screen=market"  >
+																<img class="quickbar_image" data-src="https://dsnl.innogamescdn.com/asset/f202b029/graphic//buildings/market.png" alt="">Marktplaats
+															</a>
+														</span>
+													</li>
+																																														</ul>
+									</td>
+									<td class="right"> </td>
+								</tr>
+								<tr class="bottomborder">
+									<td class="left"> </td>
+									<td class="main"> </td>
+									<td class="right"> </td>
+								</tr>
+								<tr>
+									<td class="shadow" colspan="3">
+										<div class="leftshadow"> </div>
+										<div class="rightshadow"> </div>
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				</table>
+
+				<script>
+					setTimeout(function() {
+						$('#quickbar_contents').find('.quickbar_image').each(function() {
+							this.src = $(this).data('src');
+						});
+						RewardSystem.setUnlockableRewardsCount(1);
+					}, 1);
+				</script>
+	        
+			<hr class="oldStyleOnly" />
+
+			<table id="header_info" align="center" width="100%" cellspacing="0">
+				<colgroup>
+					<col width="1%" />
+					<col width="96%" />
+					<col width="1%" />
+					<col width="1%" />
+					<col width="1%" />
+				</colgroup>
+				<tr>
+					<td class="topAlign">
+						<table class="header-border">
+	                        <tr>
+	                            <td>
+									<table class="box menu nowrap">
+	                                    <tr id="menu_row2">
+																																																							<td style="white-space:nowrap;" id="menu_row2_village" class="firstcell box-item icon-box nowrap">
+																									<a class="nowrap tooltip-delayed" title="Dorpsoverzicht<br/> :: toetsenbord snelkoppelingen: &lt;b&gt;v&lt;/b&gt;" href="/game.php?village=9390&amp;screen=overview"><span class="icon header village"></span>thetallhobbit&#039;s dorp</a>
+																							</td>
+																						<td class="box-item" style="padding-right: 6px"><b class="nowrap">(587|456) C45</b></td>
+												                                        <td class="box-item">
+	                                        	<script type="text/javascript">
+												//<![CDATA[
+	                                        		villageDock.saveLink = '/game.php?village=9390&screen=overview&ajaxaction=dockVillagelist&h=8ffd1728';		                                        	villageDock.loadLink = '/game.php?village=9390&screen=groups&mode=overview&ajax=load_group_menu';
+		                                        	villageDock.docked = 0;
+
+													$(function() {
+				                                        if(villageDock.docked) {
+					                                        villageDock.open();
+				                                        }
+													});
+		                                        //]]>
+		                                        </script>
+	                                        	<a href="#" id="open_groups" onclick="return villageDock.open(event);"><span class="icon header arr_down"></span></a>
+												<a href="#" id="close_groups" onclick="return villageDock.close(event);" style="display: none;"><span class="icon header arr_up"></span></a>
+	                                            <input type="hidden" id="popup_close" value="sluiten" />
+	                                            <input type="hidden" value="/game.php?village=9390&amp;screen=groups&amp;ajax=load_villages_from_group&amp;mode=overview" id="show_groups_villages_link" />
+	                                            <input type="hidden" value="/game.php?screen=place" id="village_link" />
+	                                            <input type="hidden" value="overview" id="group_popup_mode" />
+	                                            <input type="hidden" value="Groepen:" id="group_popup_select_title" />
+	                                            <input type="hidden" value="Dorp" id="group_popup_villages_select" />
+	                                        </td>
+												                                    </tr>
+	                                </table>
+	                            </td>
+	                        </tr>
+							<tr class="newStyleOnly">
+								<td class="shadow">
+									<div class="leftshadow"> </div>
+									<div class="rightshadow"> </div>
+								</td>
+							</tr>
+	                    </table>
+                	</td>
+
+				<td align="right" class="topAlign"> </td><!-- flexible gap -->
+
+				<td align="right" class="topAlign">
+                    
+                </td>
+
+                                <td align="right" class="topAlign">
+					<table align="right" class="header-border menu_block_right">
+						<tr>
+							<td>
+								<table class="box smallPadding" cellspacing="0" style="empty-cells:show;">
+									<tr style="height: 20px;">
+										<td class="box-item icon-box firstcell">
+											<a href="/game.php?village=9390&amp;screen=wood" title="Hout - 255 per uur"><span class="icon header wood"> </span></a>
+										</td>
+                                        <td class="box-item" style="position: relative">
+                                        	<span id="wood" title="Hout - 255 per uur" class="res">974</span>
+                                        </td>
+                                        <td class="box-item icon-box">
+                                        	<a href="/game.php?village=9390&amp;screen=stone" title="Leem - 162 per uur"><span class="icon header stone"> </span></a>
+                                        </td>
+                                        <td class="box-item">
+                                        	<span id="stone" title="Leem - 162 per uur" class="res">113</span>
+                                        </td>
+                                        <td class="box-item icon-box">
+                                        	<a href="/game.php?village=9390&amp;screen=iron" title="IJzer - 162 per uur"><span class="icon header iron" > </span></a>
+                                        </td>
+										<td class="box-item">
+											<span id="iron" title="IJzer - 162 per uur" class="res">10</span>
+										</td>
+                                        <td class="box-item icon-box">
+                                        	<a href="/game.php?village=9390&amp;screen=storage" title="Capaciteit opslagplaats"><span class="icon header resources"> </span></a>
+                                        </td>
+                                        <td class="box-item">
+                                        	<span id="storage" title="Capaciteit opslagplaats">2285</span>
+                                        </td>
+																					<td class="box-item icon-box"><a href="/game.php?village=9390&amp;screen=farm" title="Boerderij"><span class="icon header population"> </span></a></td>
+											<td class="box-item" align="center" style="margin:0;padding:0;" title="Boerderij">
+												<span id="pop_current_label" class="">301</span>/<span id="pop_max_label">452</span>
+											</td>
+										                                    </tr>
+								</table>
+							</td>
+						</tr>
+						<tr class="newStyleOnly">
+							<td class="shadow">
+								<div class="leftshadow"> </div>
+								<div class="rightshadow"> </div>
+							</td>
+						</tr>
+					</table>
+				</td>
+
+                								<td align="right" class="topAlign">
+											<table class="header-border menu_block_right" style="border-collapse: collapse;">
+							<tr>
+								<td>
+									<table class="box" cellspacing="0">
+										<tr>
+											<!-- inventory -->
+																							<td class="box-item icon-box firstcell" style="white-space:nowrap; text-align:center;">
+													<a title="Inventaris" href="/game.php?village=9390&amp;screen=inventory" style="vertical-align:middle;">
+														<span class="icon header inventory" style="margin:0;"></span>
+													</a>
+												</td>
+											
+																							<td class="box-item icon-box" style="white-space:nowrap;">
+													<a title="Vlaggen" href="/game.php?village=9390&amp;screen=flags" style="vertical-align:middle;">
+														<span class="icon header flags_new"></span><span>5</span>													</a>
+												</td>
+																																		<td class="box-item icon-box">
+													<a title="Ridder" href="/game.php?village=9390&amp;screen=statue"><span class="icon header knight"></span></a></td>
+																																		<td class="box-item icon-box">
+													<a title="Relikwieën" href="/game.php?village=9390&amp;screen=relic_system"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/relic_system/relic_icon.webp" title="" alt="" class="" /></a>
+												</td>
+																																		<td class="box-item icon-box">
+													<a href="/game.php?village=9390&amp;screen=event_seas" class="tooltip" title="Zeeën van Fortuin"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/events/seas_of_fortune/icon.webp" title="" alt="" class="menu-event-icon" /></a>
+												</td>
+																					</tr>
+									</table>
+								</td>
+							</tr>
+							<tr class="newStyleOnly">
+								<td class="shadow">
+									<div class="leftshadow"> </div>
+									<div class="rightshadow"> </div>
+								</td>
+							</tr>
+						</table>
+					                </td>
+
+                				<td class="topAlign  " id="header_commands">
+					<table class="header-border menu_block_right">
+						<tr>
+							<td>
+								<table class="box smallPadding no-gap" cellspacing="0">
+									<tr>
+
+										<td id="incomings_cell" style="text-align: center; padding: 0 4px" class="box-item firstcell nowrap">
+											<a style="vertical-align: middle" href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=incomings&amp;subtype=attacks">											<img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/att.webp" title="Binnenkomende aanvallen" style="vertical-align: -2px" alt="" class="" />
+											<span id="incomings_amount">0</span>
+											</a>										</td>
+
+										<td id="supports_cell" style="text-align: center; padding: 0 4px" class="box-item separate nowrap">
+											<a href="/game.php?village=9390&amp;screen=overview_villages&amp;mode=incomings&amp;subtype=supports">
+												<img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/command/support.webp" title="Binnenkomende ondersteuning" style="vertical-align: -2px" alt="" class="" />
+												<span id="supports_amount">0</span>
+											</a>
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+						<tr class="newStyleOnly">
+							<td class="shadow">
+								<div class="leftshadow"> </div>
+								<div class="rightshadow"> </div>
+							</td>
+						</tr>
+					</table>
+				</td>
+							</tr>
+		</table>
+
+		
+		
+		<div id="script_warning" class="info_box" style="display: none;" >
+            <div class="content">
+                De geactiveerde scripts kunnen incompatibel zijn met de huidige spelversie.<br />
+                Indien er problemen voorvallen deactiveer of update het script.<br />
+                Als er alsnog problemen voorvallen contacteer dan de auteur van het script. <ul id="script_list"></ul>
+            </div>
+		</div>
+
+
+	    
+        
+		<!-- *********************** CONTENT BELOW ************************** -->
+		<table align="center" id="contentContainer" width="100%">
+	        <tr>
+	            <td>
+					<table class="content-border" width="100%" cellspacing="0">
+	                    <tr>
+	                        <td id="inner-border">
+								<table class="main" align="left">
+	                                <tr>
+										<td id="content_value">
+                                            
+                                            <table width="100%">
+	<tr>
+		<td valign="top"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/big_buildings/place1.webp" title="Verzamelplaats" alt="" class="" /></td>
+		<td valign="top" width="100%">
+			<h2>Verzamelplaats (level 1)</h2>
+			Op de verzamelplaats ontmoeten de krijgers elkaar. Hier kun je je troepen verplaatsen of aanvalsopdrachten geven.
+		</td>
+	</tr>
+</table>
+
+<table class="vis modemenu">
+	<tr>
+		<td  style="min-width: 80px"><a href="/game.php?village=9390&amp;screen=place&amp;mode=command">Bevelen </a></td>
+		<td  class="selected" style="min-width: 80px"><a href="/game.php?village=9390&amp;screen=place&amp;mode=units">Troepen </a></td>
+		<td  style="min-width: 80px"><a href="/game.php?village=9390&amp;screen=place&amp;mode=scavenge">Rooftochten </a></td>
+		<td  style="min-width: 80px"><a href="/game.php?village=9390&amp;screen=place&amp;mode=scavenge_mass">Massa Rooftochten </a></td>
+		<td  style="min-width: 80px"><a href="/game.php?village=9390&amp;screen=place&amp;mode=sim">Simulator </a></td>
+		<td  style="min-width: 80px"><a href="/game.php?village=9390&amp;screen=place&amp;mode=neighbor">Nabijgelegen dorpen </a></td>
+		<td  style="min-width: 80px"><a href="/game.php?village=9390&amp;screen=place&amp;mode=call">Massa ondersteuning </a></td>
+		<td  style="min-width: 80px"><a href="/game.php?village=9390&amp;screen=place&amp;mode=templates">Troepen sjablonen </a></td>
+		</tr>
+</table>
+
+<div style="margin-top:10px;">
+    Selecteer zicht:    <select name="display" onchange="TribalWars.redirect('place', {mode:'units', display:this.value})">
+        <option value="units" selected>Troepen aantallen</option>
+        <option value="stats_def" >Verdedigingskracht</option>
+        <option value="stats_att" >Aanvalssterkte</option>
+    </select>
+</div>
+
+
+<script>
+    $(document).ready(Place.unitMode.init)
+</script>
+<h3>Verdediging</h3>
+<script type="text/javascript">
+    //<![CDATA[
+    $(function () {
+        JToggler.init('#units_home input[type="checkbox"]');
+    });
+    //]]>
+</script>
+<form action="/game.php?village=9390&amp;screen=place&amp;mode=units&amp;action=command_other&amp;display=units&amp;h=8ffd1728" method="post">
+            <table id="units_home" class="vis" width="100%">
+            <tr>
+                <th></th>
+                <th style="min-width: 320px">
+                    <a href="/game.php?village=9390&amp;screen=place&amp;mode=units&amp;display=units&amp;defense_order_by=village_name&amp;defense_order_dir=DESC">
+                        Herkomst
+                    </a>
+                </th>
+                <th>
+                    <a href="/game.php?village=9390&amp;screen=place&amp;mode=units&amp;display=units&amp;defense_order_by=distance&amp;defense_order_dir=DESC">
+                        <img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/rechts.webp" title="Afstand" alt="" class="" />
+                    </a>
+                </th>
+                <th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="spear"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_spear.webp" title="Speervechter" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="sword"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_sword.webp" title="Zwaardvechter" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="axe"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_axe.webp" title="Bijlstrijder" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="spy"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_spy.webp" title="Verkenner" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="light"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_light.webp" title="Lichte cavalerie" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="heavy"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_heavy.webp" title="Zware cavalerie" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="ram"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_ram.webp" title="Ram" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="catapult"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_catapult.webp" title="Katapult" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="knight"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_knight.webp" title="Ridder" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="snob"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_snob.webp" title="Edelman" alt="" class="" /></a></div></th><th style="text-align:center"  width="70"><div class=""><a href="#" class="unit_link" data-unit="militia"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_militia.webp" title="Burgerwacht " alt="" class="" /></a></div></th>
+            </tr>
+                                    <tr>
+                <td></td>
+                <td>Uit dit dorp</td>
+                <td class="center">-</td>
+                <td style="text-align:center"  data-unit-count="16" class='unit-item unit-item-spear' >16</td><td style="text-align:center"  data-unit-count="32" class='unit-item unit-item-sword' >32</td><td style="text-align:center"  data-unit-count="6" class='unit-item unit-item-axe' >6</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-spy hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-light hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-heavy hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-ram hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-catapult hidden' >0</td><td style="text-align:center"  data-unit-count="1" class='unit-item unit-item-knight tooltip'  title=' :: &lt;div class=&quot;knight_identification_tooltip&quot;&gt;
+    &lt;span class=&quot;portrait sprite&quot; style=&quot;width:50px;height:50px;background-image: url(https://dsnl.innogamescdn.com/asset/f202b029/graphic/knight/mini_portraits.webp);background-size:50px 900px;background-position:0px -100px&quot;&gt;&lt;/span&gt;
+    &lt;div class=&quot;info&quot;&gt;
+        &lt;div class=&quot;header&quot;&gt;
+            &lt;span class=&quot;level&quot;&gt;
+                &lt;span class=&quot;background&quot;&gt;&lt;/span&gt;
+                &lt;span class=&quot;value&quot;&gt;6&lt;/span&gt;
+                &lt;img class=&quot;frame&quot; src=&quot;https://dsnl.innogamescdn.com/asset/f202b029/graphic/knight/level_frame.webp&quot;&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;name&quot;&gt;Paul&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;skill_points&quot;&gt;
+            &lt;span class=&quot;points_held&quot;&gt;Skillpunten: &lt;span class=&quot;hidden&quot;&gt;0&lt;/span&gt;&lt;/span&gt;
+            &lt;span class=&quot;points_invested&quot;&gt;
+                Geïnvesteerd:                                    &lt;span style=&quot;color:rgb(122, 0, 0)&quot;&gt;2&lt;/span&gt;
+                                    &lt;span style=&quot;color:rgb(0, 100, 0)&quot;&gt;3&lt;/span&gt;
+                                    &lt;span style=&quot;color:rgb(0, 0, 150)&quot;&gt;1&lt;/span&gt;
+                            &lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+'>1</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-snob hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-militia hidden' >0</td>
+            </tr>
+                                                                        <tr>
+                <th colspan="3">Totaal</th>
+                <th style="text-align:center"  data-unit-count="16" class='unit-item unit-item-spear' >16</th><th style="text-align:center"  data-unit-count="32" class='unit-item unit-item-sword' >32</th><th style="text-align:center"  data-unit-count="6" class='unit-item unit-item-axe' >6</th><th style="text-align:center"  data-unit-count="0" class='unit-item unit-item-spy hidden' >0</th><th style="text-align:center"  data-unit-count="0" class='unit-item unit-item-light hidden' >0</th><th style="text-align:center"  data-unit-count="0" class='unit-item unit-item-heavy hidden' >0</th><th style="text-align:center"  data-unit-count="0" class='unit-item unit-item-ram hidden' >0</th><th style="text-align:center"  data-unit-count="0" class='unit-item unit-item-catapult hidden' >0</th><th style="text-align:center"  data-unit-count="1" class='unit-item unit-item-knight' >1</th><th style="text-align:center"  data-unit-count="0" class='unit-item unit-item-snob hidden' >0</th><th style="text-align:center"  data-unit-count="0" class='unit-item unit-item-militia hidden' >0</th>
+            </tr>
+        </table>
+
+        </form><br style="clear:both;" />
+<h3>Troepen op pad</h3>
+
+
+<table id="units_transit" style="width:100%" class="vis">
+<tr>
+	<th width="320">Dorp</th>
+	<th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="spear"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_spear.webp" title="Speervechter" alt="" class="" /></a></div></th><th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="sword"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_sword.webp" title="Zwaardvechter" alt="" class="" /></a></div></th><th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="axe"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_axe.webp" title="Bijlstrijder" alt="" class="" /></a></div></th><th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="spy"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_spy.webp" title="Verkenner" alt="" class="" /></a></div></th><th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="light"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_light.webp" title="Lichte cavalerie" alt="" class="" /></a></div></th><th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="heavy"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_heavy.webp" title="Zware cavalerie" alt="" class="" /></a></div></th><th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="ram"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_ram.webp" title="Ram" alt="" class="" /></a></div></th><th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="catapult"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_catapult.webp" title="Katapult" alt="" class="" /></a></div></th><th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="knight"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_knight.webp" title="Ridder" alt="" class="" /></a></div></th><th style="text-align:center"  width="auto"><div class=""><a href="#" class="unit_link" data-unit="snob"><img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/unit/unit_snob.webp" title="Edelman" alt="" class="" /></a></div></th>
+	</tr>
+	<tr>
+		<td>
+							<img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/command/attack_small.webp" title="Kleine aanval (1-1000 eenheden)" alt="" class="tooltip" />
+			            <a href="/game.php?village=9390&amp;screen=info_village&amp;id=9759" >Barbarendorp (589|454) C45</a>
+        </td>
+		<td style="text-align:center"  data-unit-count="30" class='unit-item unit-item-spear' >30</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-sword hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-axe hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-spy hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-light hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-heavy hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-ram hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-catapult hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-knight hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-snob hidden' >0</td>
+			</tr>
+	<tr>
+		<td>
+							<img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/command/attack_small.webp" title="Kleine aanval (1-1000 eenheden)" alt="" class="tooltip" />
+			            <a href="/game.php?village=9390&amp;screen=info_village&amp;id=9771" >Bonusdorp (591|451) C45</a>
+        </td>
+		<td style="text-align:center"  data-unit-count="30" class='unit-item unit-item-spear' >30</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-sword hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-axe hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-spy hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-light hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-heavy hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-ram hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-catapult hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-knight hidden' >0</td><td style="text-align:center"  data-unit-count="0" class='unit-item unit-item-snob hidden' >0</td>
+			</tr>
+</table>
+	                               		</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+
+		<p class="server_info">
+			Servertijd: <span id="serverTime">22:56:46</span> <span id="serverDate">02/06/2026</span>
+			<span id="dev_console" style="display: none"><b>|</b> <a href="?screen=74:72:69:62:61:6c:77:61:72:73">developer console</a></span>
+					</p>
+
+	</td>
+	<td class="bg_right">
+	</td>
+</tr>
+
+    <tr>
+        <td class="bg_leftborder"></td>
+        <td></td>
+        <td class="bg_rightborder"></td>
+    </tr>
+    <tr class="newStyleOnly">
+        <td class="bg_bottomleft">&nbsp;</td>
+        <td class="bg_bottomcenter">&nbsp;</td>
+        <td class="bg_bottomright">&nbsp;</td>
+    </tr>
+                </table><!-- .main_layout -->
+
+
+
+            <div id="world_selection_clicktrap" class="evt-world-selection-toggle"></div>
+        <div id="world_selection_popup">
+            <div class="servers-list-top"></div>
+            <div id="servers-list-block"></div>
+            <div class="servers-list-bottom"></div>
+        </div>
+        <div class="chat-open-buffer"></div>
+    <div id="bottom">
+        <div id="chat-wrapper">
+        </div>
+
+        <div id="footer">
+            <a href="#" id="unsupported-browser">
+                <img src="https://dsnl.innogamescdn.com/asset/f202b029/graphic/error.webp" title="" alt="" class="" /> Niet ondersteunde browser
+            </a>
+            <div id="linkContainer">
+                                    <a href="#" class="world_button_active evt-world-selection-toggle">Wereld 115</a>
+                                <a href="/game.php?village=9390&amp;screen=extforum" class="footer-link" target="_blank">Community Forum</a>
+                &nbsp;-&nbsp;
+                <a href="https://help.tribalwars.nl" class="footer-link" target="_blank">Hulp</a>
+                                                    &nbsp;-&nbsp;
+                    <a href="/game.php?village=9390&amp;screen=settings&amp;mode=ticket" class="footer-link" target="_blank">Supportaanvraag</a>
+                                                    &nbsp;-&nbsp;
+                    <a href="/game.php?village=9390&amp;screen=settings&amp;mode=ref&amp;source=bottom_menu" class="footer-link">Spelers uitnodigen</a>
+                                                    &nbsp;-&nbsp;
+                    <a href="/game.php?village=9390&amp;screen=memo" class="footer-link">Notitieblok</a>
+                                                    &nbsp;-&nbsp;
+                    <a href="/game.php?village=9390&amp;screen=&amp;action=logout&amp;h=8ffd1728" target="_top" class="footer-link">Afmelden</a>
+                                &nbsp;-&nbsp;
+                <a href="https://www.instagram.com/tribalwars" class="footer-link" target="_blank">Instagram </a>
+                &nbsp;-&nbsp;
+                <a href="https://www.facebook.com/TribalWars" class="footer-link" target="_blank">Facebook</a>
+                &nbsp;-&nbsp;
+                <a href="https://innogam.es/DS-Discord" class="footer-link" target="_blank">Discord</a>
+            </div>
+        </div>
+    </div>
+
+<script>
+    $(document).ready(function() {
+        Timing.init(1780433806.0498);
+        TribalWars.initTab('3a37b32e60');
+
+                WorldSwitch.init();
+        WorldSwitch.worldsURL = '/game.php?village=9390&screen=api&ajax=world_switch';
+        
+                HotKeys.init();
+        
+                Connection.connect('nl115.tribalwars.nl', 8081, true);
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        DialogQueue.consume();
+
+        $('#gift-calendar-dialog-icon, .gift-calendar-open-popup').on('click', function() {
+            GiftCalendar.showDialog();
+        });
+
+                GiftCalendar.setNewLabel(true);
+        
+        const cosmeticNameExecutor = new CosmeticNameExecutionContainer();
+        cosmeticNameExecutor.start();
+    });
+</script>
+
+<div id="side-notification-container"></div>
+<!-- emoji images by Twitter Twemoji -->
+</body>
+</html>

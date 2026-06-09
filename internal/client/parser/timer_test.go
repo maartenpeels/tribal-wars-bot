@@ -3,6 +3,7 @@ package parser_test
 import (
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -47,22 +48,46 @@ func TestExtractNextTimer_EarliestOfMultiple(t *testing.T) {
 }
 
 func TestExtractNextTimer_MainBuildPage(t *testing.T) {
-	html, err := os.ReadFile("testdata/main_build_in_progress.html")
-	require.NoError(t, err)
+	tests := []struct {
+		file         string
+		wantHasTimer bool
+	}{
+		{file: "testdata/main_build_in_progress.html", wantHasTimer: true},
+		{file: "testdata/main_premium.html", wantHasTimer: false},
+	}
 
-	// The captured page has one data-endtime — verify it's found even if expired.
-	assert.Contains(t, string(html), "data-endtime=",
-		"main screen with active build should contain a data-endtime attribute")
+	for _, tc := range tests {
+		t.Run(tc.file, func(t *testing.T) {
+			html, err := os.ReadFile(tc.file)
+			require.NoError(t, err)
+
+			assert.Equal(t, tc.wantHasTimer, strings.Contains(string(html), "data-endtime="))
+		})
+	}
 }
 
 func TestExtractBuildings_MainScreen(t *testing.T) {
-	html, err := os.ReadFile("testdata/main_build_in_progress.html")
-	require.NoError(t, err)
+	tests := []struct {
+		file    string
+		main    int
+		farm    int
+		storage int
+	}{
+		{file: "testdata/main_build_in_progress.html", main: 3, farm: 1, storage: 1},
+		{file: "testdata/main_premium.html", main: 9, farm: 5, storage: 5},
+	}
 
-	buildings, err := parser.ExtractBuildings(string(html))
-	require.NoError(t, err)
+	for _, tc := range tests {
+		t.Run(tc.file, func(t *testing.T) {
+			html, err := os.ReadFile(tc.file)
+			require.NoError(t, err)
 
-	assert.Equal(t, 3, buildings["main"], "main should be level 3")
-	assert.Equal(t, 1, buildings["farm"])
-	assert.Equal(t, 1, buildings["storage"])
+			buildings, err := parser.ExtractBuildings(string(html))
+			require.NoError(t, err)
+
+			assert.Equal(t, tc.main, buildings["main"], "main level")
+			assert.Equal(t, tc.farm, buildings["farm"])
+			assert.Equal(t, tc.storage, buildings["storage"])
+		})
+	}
 }
