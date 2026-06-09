@@ -35,5 +35,5 @@ func (r *FarmReportRepository) LatestForTarget(targetGameID int64, limit int) ([
 }
 
 func (r *FarmReportRepository) DeleteOlderThan(cutoff time.Time) error {
-	return r.db.Where("reported_at < ?", cutoff).Delete(&storage.FarmReport{}).Error
+	return r.db.Unscoped().Where("reported_at < ?", cutoff).Delete(&storage.FarmReport{}).Error
 }

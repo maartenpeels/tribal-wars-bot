@@ -78,4 +78,9 @@ func TestFarmReportRepository_DeleteOlderThan(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, latest, 1)
 	assert.Equal(t, int64(2), latest[0].ReportID)
+
+	// Verify hard-delete: rows should be physically gone, not just soft-deleted
+	var count int64
+	db.Model(&storage.FarmReport{}).Unscoped().Where("target_game_id = ?", 1).Count(&count)
+	assert.Equal(t, int64(1), count, "old report should be physically deleted, not soft-deleted")
 }
