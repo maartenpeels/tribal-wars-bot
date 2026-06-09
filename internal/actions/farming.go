@@ -257,7 +257,7 @@ func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units
 		confirmData.Set("x", strconv.Itoa(target.X))
 	}
 
-	sendURL := fmt.Sprintf("/game.php?village=%d&screen=place&ajaxaction=popup_command", from.ID)
+	sendURL := fmt.Sprintf("/game.php?ajaxaction=popup_command&village=%d&screen=api", from.ID)
 	sendResp, err := a.client.PostAjax(sendURL, confirmData)
 	if err != nil {
 		return fmt.Errorf("attack %d send: %w", target.GameID, err)
