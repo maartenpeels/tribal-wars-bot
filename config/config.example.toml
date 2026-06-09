@@ -3,6 +3,7 @@ debug = false
 
 [server]
 url = "https://en100.tribalwars.net"
+request_delay_ms = 1000
 
 [building]
 template = "templates/building/basic.txt"

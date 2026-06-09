@@ -22,7 +22,8 @@ type UIConfig struct {
 }
 
 type ServerConfig struct {
-	URL string `toml:"url"`
+	URL            string `toml:"url"`
+	RequestDelayMs int    `toml:"request_delay_ms"`
 }
 
 type BuildingConfig struct {
@@ -87,6 +88,9 @@ func Load(path string) (*Config, error) {
 }
 
 func applyDefaults(cfg *Config) {
+	if cfg.Server.RequestDelayMs == 0 {
+		cfg.Server.RequestDelayMs = 1000
+	}
 	if cfg.Building.Template == "" {
 		cfg.Building.Template = "templates/building/basic.txt"
 	}

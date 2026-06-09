@@ -3,11 +3,13 @@ package http
 import (
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -16,15 +18,18 @@ var (
 	reHParam = regexp.MustCompile(`[&?]h=(\w+)`)
 )
 
-// Client wraps net/http with cookie persistence, CSRF, and h-param tracking.
+// Client wraps net/http with cookie persistence, CSRF, h-param tracking, and request rate limiting.
 type Client struct {
-	inner     *http.Client
-	baseURL   string
-	lastH     string
-	csrfToken string
+	inner       *http.Client
+	baseURL     string
+	lastH       string
+	csrfToken   string
+	mu          sync.Mutex
+	lastRequest time.Time
+	minDelay    time.Duration
 }
 
-func New(baseURL string) (*Client, error) {
+func New(baseURL string, minDelay time.Duration) (*Client, error) {
 	jar, err := cookiejar.New(nil)
 	if err != nil {
 		return nil, err
@@ -34,8 +39,24 @@ func New(baseURL string) (*Client, error) {
 			Jar:     jar,
 			Timeout: 30 * time.Second,
 		},
-		baseURL: strings.TrimRight(baseURL, "/"),
+		baseURL:  strings.TrimRight(baseURL, "/"),
+		minDelay: minDelay,
 	}, nil
+}
+
+// throttle enforces minDelay + up to 50% jitter between requests, serializing concurrent callers.
+func (c *Client) throttle() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.minDelay <= 0 {
+		return
+	}
+	jitter := time.Duration(rand.Int64N(int64(c.minDelay / 2)))
+	wait := c.minDelay + jitter - time.Since(c.lastRequest)
+	if wait > 0 {
+		time.Sleep(wait)
+	}
+	c.lastRequest = time.Now()
 }
 
 // SetCookie injects a raw cookie string (e.g. from the browser) into the jar.
@@ -62,6 +83,7 @@ func (c *Client) SetCookie(rawCookie string) error {
 
 // Get performs a GET request and returns the response body as a string.
 func (c *Client) Get(path string) (string, error) {
+	c.throttle()
 	resp, err := c.inner.Get(c.baseURL + path)
 	if err != nil {
 		return "", err
@@ -90,6 +112,7 @@ func (c *Client) PostAjax(path string, data url.Values) (string, error) {
 }
 
 func (c *Client) post(path string, data url.Values, ajax bool) (string, error) {
+	c.throttle()
 	req, err := http.NewRequest(http.MethodPost, c.baseURL+path, strings.NewReader(data.Encode()))
 	if err != nil {
 		return "", err

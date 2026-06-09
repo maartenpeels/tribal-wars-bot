@@ -56,7 +56,7 @@ func main() {
 		return
 	}
 
-	client, err := httpclient.New(cfg.Server.URL)
+	client, err := httpclient.New(cfg.Server.URL, time.Duration(cfg.Server.RequestDelayMs)*time.Millisecond)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "http client: %v\n", err)
 		os.Exit(1)
