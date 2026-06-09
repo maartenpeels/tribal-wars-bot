@@ -80,14 +80,14 @@ func (a *TroopsAction) Name() string                            { return "Troops
 func (a *TroopsAction) DelayRange() (time.Duration, time.Duration) { return a.min, a.max }
 
 func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, error) {
-	stage := a.activeStage(village)
+	stage, upgrades := a.activeStage(village)
 	if stage == nil {
 		return Result{Success: true, NextRun: a.fallback, Message: "no stage unlocked yet"}, nil
 	}
 
 	var smithData map[string]parser.SmithUnit
 
-	if len(stage.Upgrades) > 0 {
+	if len(upgrades) > 0 {
 		smithBody, err := a.client.Get(fmt.Sprintf("/game.php?village=%d&screen=smith", village.ID))
 		if err != nil {
 			slog.Warn("troops: fetch smith failed", "village", village.Name, "err", err)
@@ -98,7 +98,7 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 			}
 
 			if parser.ExtractNextTimer(smithBody) == 0 && smithData != nil {
-				for unit, targetLevel := range stage.Upgrades {
+				for unit, targetLevel := range upgrades {
 					u, ok := smithData[unit]
 					if !ok {
 						continue
@@ -161,12 +161,13 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 			}
 		}
 
-		needed := troopsNeeded(village.UnitsTotal, targets)
+		inQueue := parser.ExtractTrainQueue(body)
+		needed := troopsNeeded(village.UnitsTotal, inQueue, targets)
 
 		// Skip units that are in upgrades but not yet researched at the smith.
 		if smithData != nil {
 			for unit := range needed {
-				if stage.Upgrades[unit] > 0 {
+				if upgrades[unit] > 0 {
 					if u, ok := smithData[unit]; ok && u.Level == 0 {
 						delete(needed, unit)
 						slog.Debug("troops: skipping unresearched unit", "village", village.Name, "unit", unit)
@@ -176,7 +177,7 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 		}
 
 		slog.Debug("troops: screen data", "village", village.Name, "screen", screen,
-			"unit_totals", village.UnitsTotal, "needed", needed)
+			"unit_totals", village.UnitsTotal, "in_queue", inQueue, "needed", needed)
 
 		if len(needed) == 0 {
 			slog.Debug("troops: targets already met", "village", village.Name, "screen", screen)
@@ -253,29 +254,39 @@ func (a *TroopsAction) Run(_ context.Context, village *game.Village) (Result, er
 // ActiveFarmTemplates returns the farm unit maps for the current village stage.
 // Used by FarmAction to determine which units to send.
 func (a *TroopsAction) ActiveFarmTemplates(village *game.Village) []map[string]int {
-	stage := a.activeStage(village)
+	stage, _ := a.activeStage(village)
 	if stage == nil {
 		return nil
 	}
 	return stage.Farm
 }
 
-func (a *TroopsAction) activeStage(village *game.Village) *troopStage {
+// activeStage returns the highest unlocked stage and the merged upgrades from
+// all unlocked stages. Merging ensures that research targets from earlier stages
+// are not skipped when a village advances past them without the bot running.
+func (a *TroopsAction) activeStage(village *game.Village) (*troopStage, map[string]int) {
 	var active *troopStage
+	merged := make(map[string]int)
 	for i := range a.stages {
 		s := &a.stages[i]
 		if village.Buildings[s.Building] >= s.Level {
 			active = s
+			for unit, level := range s.Upgrades {
+				if level > merged[unit] {
+					merged[unit] = level
+				}
+			}
 		}
 	}
-	return active
+	return active, merged
 }
 
-func troopsNeeded(have map[string]int, targets map[string]int) map[string]int {
+func troopsNeeded(have, inQueue, targets map[string]int) map[string]int {
 	needed := make(map[string]int)
 	for unit, target := range targets {
-		if have[unit] < target {
-			needed[unit] = target - have[unit]
+		effective := have[unit] + inQueue[unit]
+		if effective < target {
+			needed[unit] = target - effective
 		}
 	}
 	return needed

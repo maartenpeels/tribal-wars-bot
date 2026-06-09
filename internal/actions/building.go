@@ -19,8 +19,9 @@ import (
 const buildFallbackDelay = 5 * time.Minute
 
 type buildingStep struct {
-	Building string
-	Level    int
+	Building        string
+	Level           int
+	triggerBuilding string // non-empty only for storage sentinels
 }
 
 // BuildAction upgrades buildings following a template.
@@ -97,9 +98,9 @@ func (a *BuildAction) Run(_ context.Context, village *game.Village) (Result, err
 		return Result{}, fmt.Errorf("build: parse costs: %w", err)
 	}
 
-	step := a.nextStep(village, costs)
+	step, reason := a.nextStep(village, costs)
 	if step == nil {
-		slog.Debug("nothing to build, sleeping", "village", village.Name, "delay", a.nothingDelay)
+		slog.Debug("nothing to build, sleeping", "village", village.Name, "delay", a.nothingDelay, "reason", reason)
 		return Result{Success: true, NextRun: a.nothingDelay}, nil
 	}
 
@@ -113,7 +114,7 @@ func (a *BuildAction) Run(_ context.Context, village *game.Village) (Result, err
 		return Result{}, fmt.Errorf("build %s: %w", step.Building, err)
 	}
 	if errMsg := parser.ExtractServerError(resp); errMsg != "" {
-		return Result{}, fmt.Errorf("build %s: %s", step.Building, errMsg)
+		return Result{NextRun: a.nothingDelay}, fmt.Errorf("build %s: %s", step.Building, errMsg)
 	}
 
 	nextRun := parser.ExtractNextTimer(resp)
@@ -136,44 +137,97 @@ func (a *BuildAction) Run(_ context.Context, village *game.Village) (Result, err
 //   - Lookahead: if the next unmet step can't be built (prereqs or resources),
 //     look up to maxLookahead steps ahead for something that can.
 //   - Returns nil when nothing in the lookahead window is buildable → 15-min wait.
-func (a *BuildAction) nextStep(village *game.Village, costs map[string]parser.BuildingInfo) *buildingStep {
+// canAfford reports whether the village has enough resources to pay cost.
+func canAfford(cost parser.BuildingInfo, v *game.Village) bool {
+	return cost.CanBuild &&
+		cost.Wood <= v.Resources.Wood &&
+		cost.Stone <= v.Resources.Stone &&
+		cost.Iron <= v.Resources.Iron
+}
+
+// candidates returns the priority-ordered list of steps to consider, including
+// auto-inserted farm and storage upgrades. Every entry still needs to pass the
+// canAfford check before being submitted.
+func (a *BuildAction) candidates(village *game.Village) []buildingStep {
+	var out []buildingStep
+
 	// Farm auto-insert: free pop < 20% of pop_max.
 	if village.PopMax > 0 && (village.PopMax-village.Population) < village.PopMax/5 {
 		if village.Buildings["farm"] < 30 {
-			return &buildingStep{Building: "farm", Level: village.Buildings["farm"] + 1}
+			out = append(out, buildingStep{Building: "farm", Level: village.Buildings["farm"] + 1})
 		}
 	}
 
 	lookahead := 0
 	for i := range a.steps {
-		s := &a.steps[i]
+		s := a.steps[i]
 		if village.Buildings[s.Building] >= s.Level {
-			continue // already satisfied
+			continue
 		}
 		if lookahead >= a.maxLookahead {
 			break
 		}
 		lookahead++
 
-		cost, ok := costs[s.Building]
-		if !ok || !cost.CanBuild {
-			continue // prereqs not met, look ahead
+		// Storage auto-insert: emit a storage upgrade before any step whose
+		// cost exceeds current storage capacity.
+		if village.Buildings["storage"] < 30 {
+			// We don't have the cost yet here; the caller will look it up.
+			// Mark with level 0 as a sentinel — resolved in nextStep.
+			out = append(out, buildingStep{Building: "storage", Level: 0, triggerBuilding: s.Building})
 		}
 
-		// Storage auto-insert: next build costs more than storage can hold.
-		if cost.Wood > village.Storage || cost.Stone > village.Storage || cost.Iron > village.Storage {
-			if village.Buildings["storage"] < 30 {
-				return &buildingStep{Building: "storage", Level: village.Buildings["storage"] + 1}
-			}
-		}
-
-		// Check if we can afford it right now.
-		if cost.Wood <= village.Resources.Wood &&
-			cost.Stone <= village.Resources.Stone &&
-			cost.Iron <= village.Resources.Iron {
-			return s
-		}
-		// Not enough resources — look ahead for something cheaper.
+		out = append(out, s)
 	}
-	return nil
+
+	return out
+}
+
+func (a *BuildAction) nextStep(village *game.Village, costs map[string]parser.BuildingInfo) (*buildingStep, string) {
+	var firstAffordable *buildingStep
+	var firstAffordableCost *parser.BuildingInfo
+	hasUnmet := false
+
+	for _, candidate := range a.candidates(village) {
+		c := candidate
+
+		// Resolve storage sentinel: only emit if the trigger building actually
+		// costs more than the current storage capacity.
+		if c.Building == "storage" && c.Level == 0 {
+			triggerCost, ok := costs[c.triggerBuilding]
+			if !ok || (triggerCost.Wood <= village.Storage && triggerCost.Stone <= village.Storage && triggerCost.Iron <= village.Storage) {
+				continue
+			}
+			c.Level = village.Buildings["storage"] + 1
+		}
+
+		cost, ok := costs[c.Building]
+		if !ok || !cost.CanBuild {
+			continue
+		}
+		hasUnmet = true
+
+		if firstAffordable == nil {
+			firstAffordable = &c
+			firstAffordableCost = &cost
+		}
+
+		if canAfford(cost, village) {
+			return &c, ""
+		}
+	}
+
+	if !hasUnmet {
+		return nil, "template complete"
+	}
+	if firstAffordable != nil {
+		c := firstAffordableCost
+		r := village.Resources
+		return nil, fmt.Sprintf("waiting for resources to build %s lvl %d (need %d/%d/%d, have %d/%d/%d)",
+			firstAffordable.Building, firstAffordable.Level,
+			c.Wood, c.Stone, c.Iron,
+			r.Wood, r.Stone, r.Iron,
+		)
+	}
+	return nil, "prereqs not met within lookahead"
 }
