@@ -127,6 +127,8 @@ func main() {
 		sec(f.Delays.MaxSeconds),
 	)
 
+	reportSyncAction := actions.NewReportSyncAction(client, farmTargets, farmReports)
+
 	authNeeded := make(chan struct{}, 1)
 	newCookie := make(chan string, 1)
 	authDone := make(chan struct{}, 1)
@@ -144,6 +146,8 @@ func main() {
 		sched,
 		villages,
 		[]actions.Action{buildAction, troopsAction, scavengeAction, farmAction},
+		reportSyncAction,
+		min(f.ReportSyncMinutes),
 		min(cfg.Engine.VillageSyncMinutes),
 		authNeeded,
 		authDone,

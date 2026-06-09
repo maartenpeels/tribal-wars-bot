@@ -15,28 +15,44 @@ import (
 
 // Engine orchestrates village discovery and action scheduling.
 type Engine struct {
-	discoverer    *Discoverer
-	mapDiscoverer *MapDiscoverer
-	scheduler     *scheduler.Scheduler
-	villages      *repositories.VillageRepository
-	actions       []actions.Action
-	syncEvery     time.Duration
-	updates       chan []*game.Village
-	authNeeded    chan<- struct{}
-	authDone      <-chan struct{}
+	discoverer      *Discoverer
+	mapDiscoverer   *MapDiscoverer
+	scheduler       *scheduler.Scheduler
+	villages        *repositories.VillageRepository
+	actions         []actions.Action
+	reportSync      *actions.ReportSyncAction
+	reportSyncEvery time.Duration
+	lastVillages    []*game.Village
+	syncEvery       time.Duration
+	updates         chan []*game.Village
+	authNeeded      chan<- struct{}
+	authDone        <-chan struct{}
 }
 
-func New(d *Discoverer, md *MapDiscoverer, s *scheduler.Scheduler, villages *repositories.VillageRepository, acts []actions.Action, syncEvery time.Duration, authNeeded chan<- struct{}, authDone <-chan struct{}) *Engine {
+func New(
+	d *Discoverer,
+	md *MapDiscoverer,
+	s *scheduler.Scheduler,
+	villages *repositories.VillageRepository,
+	acts []actions.Action,
+	reportSync *actions.ReportSyncAction,
+	reportSyncEvery time.Duration,
+	syncEvery time.Duration,
+	authNeeded chan<- struct{},
+	authDone <-chan struct{},
+) *Engine {
 	return &Engine{
-		discoverer:    d,
-		mapDiscoverer: md,
-		scheduler:     s,
-		villages:      villages,
-		actions:       acts,
-		syncEvery:     syncEvery,
-		updates:       make(chan []*game.Village, 1),
-		authNeeded:    authNeeded,
-		authDone:      authDone,
+		discoverer:      d,
+		mapDiscoverer:   md,
+		scheduler:       s,
+		villages:        villages,
+		actions:         acts,
+		reportSync:      reportSync,
+		reportSyncEvery: reportSyncEvery,
+		syncEvery:       syncEvery,
+		updates:         make(chan []*game.Village, 1),
+		authNeeded:      authNeeded,
+		authDone:        authDone,
 	}
 }
 
@@ -53,12 +69,18 @@ func (e *Engine) Run(ctx context.Context) {
 	if err != nil {
 		return
 	}
+	e.lastVillages = villages
 	e.publish(villages)
 	e.enqueueAll(villages)
 	e.syncMap(villages)
+	if e.reportSync != nil {
+		go e.reportSync.Sync(villages)
+	}
 
 	ticker := time.NewTicker(e.syncEvery)
 	defer ticker.Stop()
+	reportTicker := time.NewTicker(e.reportSyncEvery)
+	defer reportTicker.Stop()
 
 	for {
 		select {
@@ -72,8 +94,13 @@ func (e *Engine) Run(ctx context.Context) {
 				}
 				continue
 			}
+			e.lastVillages = villages
 			e.publish(villages)
 			e.syncMap(villages)
+		case <-reportTicker.C:
+			if e.reportSync != nil {
+				go e.reportSync.Sync(e.lastVillages)
+			}
 		}
 	}
 }
