@@ -16,6 +16,9 @@ iron 2
 storage 2
 stone 4
 stone 5
+main 4
+main 5
+smith 1
 wood 4
 wood 5
 wood 6
@@ -29,9 +32,6 @@ stone 6
 market 2
 stone 7
 iron 3
-main 4
-main 5
-smith 1
 smith 2
 iron 4
 iron 5

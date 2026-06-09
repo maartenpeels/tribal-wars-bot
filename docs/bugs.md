@@ -1,2 +1,3 @@
 - [ ] manage captchas (See python https://github.com/stefan2200/TWB/blob/09c8c872f37afb698c83e653f23a6c2668bdfb67/core/request.py#L81 )
 - [ ] Farm: sent 0/14 farm attacks.
+- [ ] We have some world config files but it is never fetched from https://nl115.tribalwars.nl/interface.php?func=get_config

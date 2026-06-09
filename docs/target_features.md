@@ -38,6 +38,7 @@
 - [x] Build queue timer parser (detects in-progress construction)
 - [x] Training queue timer parser
 - [x] Unit counts parser (`screen=place&mode=units`)
+- [ ] Test premium support properly
 
 ---
 
@@ -67,7 +68,7 @@
 - [x] Attack dispatch sorted by distance (nearest first)
 - [x] Stage-aware farm templates (unit composition from active troop stage)
 - [x] Stale target pruning (targets not seen in 24h are removed)
-- [ ] Farm cooldown per target (skip recently attacked villages)
+- [x] Farm cooldown per target (skip recently attacked villages)
 - [ ] Report-based farm feedback — skip targets that have defended (Python TWB)
 
 ### Defence
@@ -105,9 +106,7 @@
 - [x] Per-action countdown timers on the dashboard
 - [x] Scrollable log view with colour-coded severity
 - [x] Dispatcher (decoupled event forwarding from engine to TUI)
-- [ ] Village detail view (buildings, troop counts)
-- [ ] Pending-action queue view
-- [ ] Selectable/filterable log view
+- [x] Village detail view (buildings, troop counts)
 
 ---
 
