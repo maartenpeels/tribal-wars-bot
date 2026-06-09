@@ -80,4 +80,20 @@ func parseLoot(doc *goquery.Document) (wood, clay, iron int) {
 }
 
 // reReportViewLink extracts report IDs from the attack report list page.
-var reReportViewLink = regexp.MustCompile(`screen=report[^"]*[?&]view=(\d+)`)
+var reReportViewLink = regexp.MustCompile(`screen=report[^"]*(?:[?&]|&amp;)view=(\d+)`)
+
+// ParseReportList extracts attack report IDs from the report list page
+// (screen=report&mode=attack). Deduplicates IDs.
+func ParseReportList(html string) []int64 {
+	seen := make(map[int64]bool)
+	var ids []int64
+	for _, m := range reReportViewLink.FindAllStringSubmatch(html, -1) {
+		id, err := strconv.ParseInt(m[1], 10, 64)
+		if err != nil || seen[id] {
+			continue
+		}
+		seen[id] = true
+		ids = append(ids, id)
+	}
+	return ids
+}

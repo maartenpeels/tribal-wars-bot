@@ -29,3 +29,20 @@ func TestParseReport_MissingDefenderTable(t *testing.T) {
 	_, ok := parser.ParseReport("<html><body>no report here</body></html>")
 	assert.False(t, ok, "ParseReport should return false for non-report HTML")
 }
+
+func TestParseReportList(t *testing.T) {
+	html := `<html><body>
+		<a href="/game.php?village=3456&amp;screen=report&amp;view=100">Report 1</a>
+		<a href="/game.php?village=3456&amp;screen=report&amp;view=200">Report 2</a>
+		<a href="/game.php?village=3456&amp;screen=report&amp;mode=attack&amp;action=del_one&amp;id=100&amp;h=abc">Delete</a>
+		<a href="/game.php?village=3456&amp;screen=report&amp;view=100">Duplicate</a>
+	</body></html>`
+
+	ids := parser.ParseReportList(html)
+	assert.Equal(t, []int64{100, 200}, ids, "should deduplicate and exclude delete links")
+}
+
+func TestParseReportList_Empty(t *testing.T) {
+	ids := parser.ParseReportList("<html><body>no reports</body></html>")
+	assert.Empty(t, ids)
+}
