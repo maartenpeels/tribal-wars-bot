@@ -8,6 +8,9 @@ import (
 	"github.com/PuerkitoBio/goquery"
 )
 
+// reReportViewLink extracts report IDs from the attack report list page.
+var reReportViewLink = regexp.MustCompile(`screen=report[^"]*(?:[?&]|&amp;)view=(\d+)`)
+
 // ReportDetail holds the parsed outcome of a single attack report.
 type ReportDetail struct {
 	TargetGameID int64
@@ -78,9 +81,6 @@ func parseLoot(doc *goquery.Document) (wood, clay, iron int) {
 	}
 	return parse(0), parse(1), parse(2)
 }
-
-// reReportViewLink extracts report IDs from the attack report list page.
-var reReportViewLink = regexp.MustCompile(`screen=report[^"]*(?:[?&]|&amp;)view=(\d+)`)
 
 // ParseReportList extracts attack report IDs from the report list page
 // (screen=report&mode=attack). Deduplicates IDs.
