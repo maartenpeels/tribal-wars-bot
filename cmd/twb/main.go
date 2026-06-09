@@ -42,6 +42,7 @@ func main() {
 	sessions := repositories.NewSessionRepository(db)
 	villages := repositories.NewVillageRepository(db)
 	farmTargets := repositories.NewFarmTargetRepository(db)
+	farmReports := repositories.NewFarmReportRepository(db)
 
 	if *setCookie != "" {
 		if err := sessions.Save(&storage.Session{
@@ -113,9 +114,15 @@ func main() {
 	farmAction := actions.NewFarmAction(
 		client,
 		farmTargets,
+		farmReports,
 		troopsAction,
 		f.MaxTargets,
 		min(f.CooldownMinutes),
+		f.ReportLookback,
+		f.LootHighThreshold,
+		f.LootLowThreshold,
+		f.CooldownHighMult,
+		f.CooldownLowMult,
 		sec(f.Delays.MinSeconds),
 		sec(f.Delays.MaxSeconds),
 	)

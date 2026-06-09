@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"math"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -18,7 +18,6 @@ import (
 	"github.com/maartenpeels/tribal-wars-bot/internal/storage/repositories"
 )
 
-// errTargetBlocked is returned when the server permanently rejects an attack on a target.
 var errTargetBlocked = errors.New("target blocked by server")
 
 // FarmTemplateSource provides the active farming unit maps for a village's current stage.
@@ -27,35 +26,50 @@ type FarmTemplateSource interface {
 }
 
 // FarmAction sends farming attacks against barbarian villages stored in the DB.
-// Attack unit compositions come from the active stage of a FarmTemplateSource.
 type FarmAction struct {
-	client     *httpclient.Client
-	targets    *repositories.FarmTargetRepository
-	troops     FarmTemplateSource
-	maxTargets int
-	cooldown   time.Duration
-	min, max   time.Duration
+	client            *httpclient.Client
+	targets           *repositories.FarmTargetRepository
+	reports           *repositories.FarmReportRepository
+	troops            FarmTemplateSource
+	maxTargets        int
+	cooldown          time.Duration
+	reportLookback    int
+	lootHighThreshold int
+	lootLowThreshold  int
+	cooldownHighMult  float64
+	cooldownLowMult   float64
+	min, max          time.Duration
 }
 
 func NewFarmAction(
 	client *httpclient.Client,
 	targets *repositories.FarmTargetRepository,
+	reports *repositories.FarmReportRepository,
 	troops FarmTemplateSource,
 	maxTargets int,
-	cooldown, min, max time.Duration,
+	cooldown time.Duration,
+	reportLookback, lootHighThreshold, lootLowThreshold int,
+	cooldownHighMult, cooldownLowMult float64,
+	min, max time.Duration,
 ) *FarmAction {
 	return &FarmAction{
-		client:     client,
-		targets:    targets,
-		troops:     troops,
-		maxTargets: maxTargets,
-		cooldown:   cooldown,
-		min:        min,
-		max:        max,
+		client:            client,
+		targets:           targets,
+		reports:           reports,
+		troops:            troops,
+		maxTargets:        maxTargets,
+		cooldown:          cooldown,
+		reportLookback:    reportLookback,
+		lootHighThreshold: lootHighThreshold,
+		lootLowThreshold:  lootLowThreshold,
+		cooldownHighMult:  cooldownHighMult,
+		cooldownLowMult:   cooldownLowMult,
+		min:               min,
+		max:               max,
 	}
 }
 
-func (a *FarmAction) Name() string                            { return "Farm" }
+func (a *FarmAction) Name() string                               { return "Farm" }
 func (a *FarmAction) DelayRange() (time.Duration, time.Duration) { return a.min, a.max }
 
 func (a *FarmAction) Run(_ context.Context, village *game.Village) (Result, error) {
@@ -74,25 +88,23 @@ func (a *FarmAction) Run(_ context.Context, village *game.Village) (Result, erro
 	if err != nil {
 		return Result{}, fmt.Errorf("farm: load targets: %w", err)
 	}
-
 	if len(allTargets) == 0 {
 		return Result{Success: true, Message: "no farm targets discovered yet", NextRun: a.cooldown}, nil
 	}
 
-	sorted := sortByDistance(allTargets, village.X, village.Y)
-
-	ready := make([]storage.FarmTarget, 0, len(sorted))
-	for _, t := range sorted {
-		if t.LastAttacked.IsZero() || time.Since(t.LastAttacked) > a.cooldown {
-			ready = append(ready, t)
-		}
+	reportsByTarget := make(map[int64][]storage.FarmReport, len(allTargets))
+	for _, t := range allTargets {
+		reps, _ := a.reports.LatestForTarget(t.GameID, a.reportLookback)
+		reportsByTarget[t.GameID] = reps
 	}
 
-	limit := min(a.maxTargets, len(ready))
+	ranked := RankTargets(allTargets, reportsByTarget, a.cooldown,
+		a.lootHighThreshold, a.lootLowThreshold, a.cooldownHighMult, a.cooldownLowMult)
+
+	limit := min(a.maxTargets, len(ranked))
 
 	sent := 0
-	for _, target := range ready[:limit] {
-		// Try each farm template in order until one succeeds (enough units available).
+	for _, target := range ranked[:limit] {
 		for _, tmpl := range farmTemplates {
 			if !a.hasUnits(village, tmpl) {
 				continue
@@ -126,6 +138,72 @@ func (a *FarmAction) Run(_ context.Context, village *game.Village) (Result, erro
 	}, nil
 }
 
+// RankTargets sorts farm targets by nextAvailable time ascending (most overdue first).
+// Exported for testing.
+func RankTargets(
+	targets []storage.FarmTarget,
+	reportsByTarget map[int64][]storage.FarmReport,
+	cooldown time.Duration,
+	lootHighThreshold, lootLowThreshold int,
+	cooldownHighMult, cooldownLowMult float64,
+) []storage.FarmTarget {
+	type ranked struct {
+		t    storage.FarmTarget
+		next time.Time
+	}
+	rs := make([]ranked, len(targets))
+	for i, t := range targets {
+		mult := tierMultiplier(lootTier(reportsByTarget[t.GameID], lootHighThreshold, lootLowThreshold),
+			cooldownHighMult, cooldownLowMult)
+		next := t.LastAttacked.Add(time.Duration(float64(cooldown) * mult))
+		rs[i] = ranked{t, next}
+	}
+	sort.Slice(rs, func(i, j int) bool { return rs[i].next.Before(rs[j].next) })
+	out := make([]storage.FarmTarget, len(rs))
+	for i, r := range rs {
+		out[i] = r.t
+	}
+	return out
+}
+
+type lootTierVal int
+
+const (
+	tierLow    lootTierVal = iota
+	tierNormal lootTierVal = iota
+	tierHigh   lootTierVal = iota
+)
+
+func lootTier(reports []storage.FarmReport, highThreshold, lowThreshold int) lootTierVal {
+	if len(reports) == 0 {
+		return tierLow
+	}
+	var total int
+	for _, r := range reports {
+		total += r.LootWood + r.LootClay + r.LootIron
+	}
+	avg := total / len(reports)
+	switch {
+	case avg >= highThreshold:
+		return tierHigh
+	case avg < lowThreshold:
+		return tierLow
+	default:
+		return tierNormal
+	}
+}
+
+func tierMultiplier(tier lootTierVal, highMult, lowMult float64) float64 {
+	switch tier {
+	case tierHigh:
+		return highMult
+	case tierLow:
+		return lowMult
+	default:
+		return 1.0
+	}
+}
+
 func (a *FarmAction) hasUnits(village *game.Village, tmpl map[string]int) bool {
 	for unit, need := range tmpl {
 		if village.Units[unit] < need {
@@ -136,7 +214,6 @@ func (a *FarmAction) hasUnits(village *game.Village, tmpl map[string]int) bool {
 }
 
 func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units map[string]int) error {
-	// Step 1: GET the rally point pre-attack page to collect hidden form fields.
 	preURL := fmt.Sprintf("/game.php?village=%d&screen=place&target=%d", from.ID, target.GameID)
 	preHTML, err := a.client.Get(preURL)
 	if err != nil {
@@ -155,7 +232,6 @@ func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units
 	data.Set("target_type", "coord")
 	data.Set("attack", "Aanvallen")
 
-	// Step 2: POST to confirmation endpoint.
 	confirmURL := fmt.Sprintf("/game.php?village=%d&screen=place&try=confirm", from.ID)
 	confirmHTML, err := a.client.Post(confirmURL, data)
 	if err != nil {
@@ -165,7 +241,6 @@ func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units
 		return fmt.Errorf("attack %d: %w", target.GameID, errTargetBlocked)
 	}
 
-	// Step 3: parse confirmation fields and fire via popup_command AJAX.
 	confirmData := url.Values{}
 	for k, v := range parser.ExtractFormFields(confirmHTML) {
 		if k == "support" {
@@ -189,18 +264,4 @@ func (a *FarmAction) attack(from *game.Village, target storage.FarmTarget, units
 		return fmt.Errorf("attack %d: %s", target.GameID, errMsg)
 	}
 	return nil
-}
-
-func sortByDistance(targets []storage.FarmTarget, fromX, fromY int) []storage.FarmTarget {
-	dist := func(t storage.FarmTarget) float64 {
-		return math.Sqrt(math.Pow(float64(t.X-fromX), 2) + math.Pow(float64(t.Y-fromY), 2))
-	}
-	sorted := make([]storage.FarmTarget, len(targets))
-	copy(sorted, targets)
-	for i := 1; i < len(sorted); i++ {
-		for j := i; j > 0 && dist(sorted[j]) < dist(sorted[j-1]); j-- {
-			sorted[j], sorted[j-1] = sorted[j-1], sorted[j]
-		}
-	}
-	return sorted
 }
