@@ -7,7 +7,7 @@ url = "https://en100.tribalwars.net"
 [building]
 template = "templates/building/basic.txt"
 max_lookahead = 2
-nothing_delay_minutes = 15
+nothing_delay_minutes = 5
 [building.delays]
 min_seconds = 3
 max_seconds = 8
@@ -32,6 +32,12 @@ min_points = 0
 max_points = 500
 max_targets = 15
 cooldown_minutes = 30
+report_sync_minutes = 15
+report_lookback = 5
+loot_high_threshold = 500
+loot_low_threshold = 100
+cooldown_high_multiplier = 0.5
+cooldown_low_multiplier = 2.0
 [farming.delays]
 min_seconds = 1
 max_seconds = 3

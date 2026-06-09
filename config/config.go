@@ -49,7 +49,13 @@ type FarmingConfig struct {
 	MinPoints            int        `toml:"min_points"`
 	MaxPoints            int        `toml:"max_points"`
 	MaxTargets           int        `toml:"max_targets"`
-	CooldownMinutes      int        `toml:"cooldown_minutes"` // wait between farm runs
+	CooldownMinutes      int        `toml:"cooldown_minutes"`
+	ReportSyncMinutes    int        `toml:"report_sync_minutes"`
+	ReportLookback       int        `toml:"report_lookback"`
+	LootHighThreshold    int        `toml:"loot_high_threshold"`
+	LootLowThreshold     int        `toml:"loot_low_threshold"`
+	CooldownHighMult     float64    `toml:"cooldown_high_multiplier"`
+	CooldownLowMult      float64    `toml:"cooldown_low_multiplier"`
 	Delays               DelayRange `toml:"delays"`
 }
 
@@ -116,5 +122,23 @@ func applyDefaults(cfg *Config) {
 	}
 	if cfg.Farming.CooldownMinutes == 0 {
 		cfg.Farming.CooldownMinutes = 30
+	}
+	if cfg.Farming.ReportSyncMinutes == 0 {
+		cfg.Farming.ReportSyncMinutes = 15
+	}
+	if cfg.Farming.ReportLookback == 0 {
+		cfg.Farming.ReportLookback = 5
+	}
+	if cfg.Farming.LootHighThreshold == 0 {
+		cfg.Farming.LootHighThreshold = 500
+	}
+	if cfg.Farming.LootLowThreshold == 0 {
+		cfg.Farming.LootLowThreshold = 100
+	}
+	if cfg.Farming.CooldownHighMult == 0 {
+		cfg.Farming.CooldownHighMult = 0.5
+	}
+	if cfg.Farming.CooldownLowMult == 0 {
+		cfg.Farming.CooldownLowMult = 2.0
 	}
 }
